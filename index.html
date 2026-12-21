@@ -2,117 +2,441 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>भंडारा ड्यूटी बोर्ड — 1 जनवरी 2027</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>महादेव युवक मंडल कदरेटी — भंडारा ड्यूटी बोर्ड</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #fffaf3; color: #222; }
-    header { background: #c2410c; color: #fff; padding: 18px 20px; }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat { background: #fff; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px; text-align: center; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    select, input, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 14px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #ffedd5; color: #9a3412; }
-    .meta { font-size: 13px; color: #57534e; margin-top: 6px; }
+    :root {
+      --bg: #f6f5f0;
+      --card: #ffffff;
+      --ink: #1d2420;
+      --muted: #5b665f;
+      --line: #dfe3dc;
+      --accent: #1f5c3d;
+      --accent-soft: #e6f2eb;
+      --warn-bg: #fff4db;
+      --warn-ink: #7a4b00;
+      --info-bg: #e7f0ff;
+      --info-ink: #184999;
+      --err-bg: #fde8e8;
+      --err-ink: #9b1c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .meta { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, select, input {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+      border: 1px solid transparent;
+    }
+    .banner.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); border-color: #f3d28b; }
+    .banner.err { display: block; background: var(--err-bg); color: var(--err-ink); border-color: #f5b5b5; }
+    .banner.ok { display: block; background: var(--accent-soft); color: var(--accent); border-color: #b7dcc6; }
+    .stats {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat .num { font-size: 1.35rem; font-weight: 700; }
+    .stat .lbl { font-size: 0.82rem; color: var(--muted); }
+    .filters {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr repeat(2, minmax(150px, 210px));
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .filters { grid-template-columns: 1fr; } }
+    .grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .id-chip { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: #eef1ed;
+      color: #36413a;
+    }
+    .badge.पूर्ण { background: var(--accent-soft); color: var(--accent); }
+    .badge.चालू { background: var(--info-bg); color: var(--info-ink); }
+    .badge.नियोजित { background: var(--warn-bg); color: var(--warn-ink); }
+    .title { font-weight: 700; font-size: 1rem; }
+    .details { font-size: 0.9rem; color: var(--muted); white-space: pre-line; }
+    .kv { font-size: 0.85rem; }
+    .kv strong { color: var(--ink); }
+    .note {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .empty {
+      margin-top: 24px;
+      text-align: center;
+      padding: 32px 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap" style="padding:0;">
-      <h2 style="margin:0;">महादेव युवक मंडल कदरेटी — भंडारा ड्यूटी बोर्ड</h2>
-      <div id="updated" style="font-size:13px;opacity:.9;margin-top:4px;">लोड हो रहा है...</div>
-    </div>
-  </header>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="eventTitle">महादेव युवक मंडल कदरेटी — भंडारा ड्यूटी बोर्ड</h1>
+        <div class="meta" id="updated">Syncing...</div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="refreshBtn" type="button">Refresh Now</button>
+      </div>
+    </header>
 
-  <main class="wrap">
+    <div id="banner" class="banner" role="status"></div>
+
     <section class="stats" id="stats"></section>
-    <section class="controls">
+
+    <section class="filters">
+      <input id="searchInput" type="search" placeholder="कार्य, ज़िम्मेदार या टीम खोजें..." />
       <select id="dateFilter"><option value="">सभी तारीखें</option></select>
       <select id="statusFilter">
-        <option value="">सभी स्थितियां</option>
+        <option value="">सभी स्थिति</option>
         <option value="पूर्ण">पूर्ण</option>
         <option value="चालू">चालू</option>
         <option value="नियोजित">नियोजित</option>
         <option value="बाकी">बाकी</option>
       </select>
-      <input id="search" placeholder="नाम या काम खोजें..." />
-      <button onclick="loadData()">Refresh</button>
     </section>
+
     <section class="grid" id="cards"></section>
-  </main>
+    <div class="empty" id="emptyState" style="display:none;">कोई ड्यूटी नहीं मिली।</div>
+  </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwV_LT15P43mbkKqhu4Ke04ensMpotE4y9_dH-caTYULIcPcSOikGsLdDR3OBlR4ufr4A/exec?format=json';
+    // Optional fallback: Google Sheet -> File -> Share -> Publish to web -> CSV link
+    const SHEET_CSV_URL = '';
+    const CACHE_KEY = 'bhandara_duties_cache_v1';
+    const AUTO_SYNC_MS = 30000;
+
     let allDuties = [];
+    let activeScriptEl = null;
+    let timeoutId = null;
 
-    // index.html ke <script> mein loadData() ko isse replace karein
-function loadData() {
-  google.script.run
-    .withSuccessHandler((data) => {
-      allDuties = data.duties || [];
-      document.getElementById('updated').textContent =
-        'Last synced: ' + new Date(data.updatedAt).toLocaleString('hi-IN');
-      renderStats(data.counts || {});
-      populateDates(allDuties);
-      renderCards();
-    })
-    .withFailureHandler((err) => {
-      document.getElementById('updated').textContent = 'Error: ' + err.message;
-    })
-    .getDutiesData();
-}
+    const el = {
+      eventTitle: document.getElementById('eventTitle'),
+      updated: document.getElementById('updated'),
+      banner: document.getElementById('banner'),
+      stats: document.getElementById('stats'),
+      cards: document.getElementById('cards'),
+      empty: document.getElementById('emptyState'),
+      search: document.getElementById('searchInput'),
+      date: document.getElementById('dateFilter'),
+      status: document.getElementById('statusFilter'),
+      refreshBtn: document.getElementById('refreshBtn')
+    };
 
-
-    function renderStats(c) {
-      document.getElementById('stats').innerHTML = `
-        <div class="stat"><strong>${c.total ?? 0}</strong><div>कुल कार्य</div></div>
-        <div class="stat"><strong>${c.done ?? 0}</strong><div>पूर्ण</div></div>
-        <div class="stat"><strong>${c.active ?? 0}</strong><div>चालू</div></div>
-        <div class="stat"><strong>${c.planned ?? 0}</strong><div>नियोजित</div></div>
-        <div class="stat"><strong>${c.pending ?? 0}</strong><div>बाकी</div></div>
-      `;
+    function setBanner(type, text) {
+      if (!text) {
+        el.banner.className = 'banner';
+        el.banner.textContent = '';
+        return;
+      }
+      el.banner.className = `banner ${type}`;
+      el.banner.textContent = text;
     }
 
-    function populateDates(items) {
-      const sel = document.getElementById('dateFilter');
-      const current = sel.value;
-      const dates = [...new Set(items.map(i => i.date).filter(Boolean))].sort();
-      sel.innerHTML = '<option value="">सभी तारीखें</option>' +
-        dates.map(d => `<option value="${d}">${d}</option>`).join('');
-      sel.value = current;
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function computeCounts(duties) {
+      return {
+        total: duties.length,
+        done: duties.filter(d => d.status === 'पूर्ण').length,
+        active: duties.filter(d => d.status === 'चालू').length,
+        planned: duties.filter(d => d.status === 'नियोजित').length,
+        pending: duties.filter(d => d.status === 'बाकी').length
+      };
+    }
+
+    function renderStats(counts) {
+      const items = [
+        ['कुल कार्य', counts.total ?? 0],
+        ['पूर्ण', counts.done ?? 0],
+        ['चालू', counts.active ?? 0],
+        ['नियोजित', counts.planned ?? 0],
+        ['बाकी', counts.pending ?? 0]
+      ];
+      el.stats.innerHTML = items.map(([lbl, num]) => `
+        <div class="stat"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>
+      `).join('');
+    }
+
+    function populateDates(duties) {
+      const prev = el.date.value;
+      const dates = [...new Set(duties.map(d => d.date).filter(Boolean))].sort();
+      el.date.innerHTML = '<option value="">सभी तारीखें</option>' +
+        dates.map(dt => `<option value="${escapeHtml(dt)}">${escapeHtml(dt)}</option>`).join('');
+      if (dates.includes(prev)) el.date.value = prev;
     }
 
     function renderCards() {
-      const dVal = document.getElementById('dateFilter').value;
-      const sVal = document.getElementById('statusFilter').value;
-      const qVal = document.getElementById('search').value.trim().toLowerCase();
+      const q = el.search.value.trim().toLowerCase();
+      const dt = el.date.value;
+      const st = el.status.value;
 
-      const filtered = allDuties.filter(item => {
-        if (dVal && item.date !== dVal) return false;
-        if (sVal && item.status !== sVal) return false;
-        if (qVal && !JSON.stringify(item).toLowerCase().includes(qVal)) return false;
-        return true;
+      const filtered = allDuties.filter(d => {
+        if (dt && d.date !== dt) return false;
+        if (st && d.status !== st) return false;
+        if (!q) return true;
+        const hay = [d.id, d.task, d.details, d.owner, d.team, d.timeLocation, d.note].join(' ').toLowerCase();
+        return hay.includes(q);
       });
 
-      document.getElementById('cards').innerHTML = filtered.map(i => `
+      if (!filtered.length) {
+        el.cards.innerHTML = '';
+        el.empty.style.display = 'block';
+        return;
+      }
+
+      el.empty.style.display = 'none';
+      el.cards.innerHTML = filtered.map(d => `
         <article class="card">
-          <span class="badge">#${i.id} • ${i.status}</span>
-          <h3 style="margin:8px 0 4px;">${i.task}</h3>
-          <div class="meta"><strong>तारीख:</strong> ${i.date || '-'}</div>
-          <div class="meta"><strong>जिम्मेदार:</strong> ${i.owner || '-'}</div>
-          ${i.team ? `<div class="meta"><strong>टीम:</strong> ${i.team}</div>` : ''}
-          <div class="meta"><strong>समय / स्थान:</strong> ${i.timeLocation || '-'}</div>
-          ${i.details ? `<div class="meta">${i.details}</div>` : ''}
+          <div class="card-top">
+            <span class="id-chip">#${escapeHtml(d.id)} · ${escapeHtml(d.date || 'तारीख तय नहीं')}</span>
+            <span class="badge ${escapeHtml(d.status || 'बाकी')}">${escapeHtml(d.status || 'बाकी')}</span>
+          </div>
+          <div class="title">${escapeHtml(d.task || 'बिना शीर्षक')}</div>
+          ${d.details ? `<div class="details">${escapeHtml(d.details)}</div>` : ''}
+          ${d.owner ? `<div class="kv"><strong>ज़िम्मेदार:</strong> ${escapeHtml(d.owner)}</div>` : ''}
+          ${d.team ? `<div class="kv"><strong>टीम:</strong> ${escapeHtml(d.team)}</div>` : ''}
+          ${d.timeLocation ? `<div class="kv"><strong>समय / स्थान:</strong> ${escapeHtml(d.timeLocation)}</div>` : ''}
+          ${d.note ? `<div class="note">${escapeHtml(d.note)}</div>` : ''}
         </article>
       `).join('');
     }
 
-    ['dateFilter', 'statusFilter', 'search'].forEach(id =>
-      document.getElementById(id).addEventListener('input', renderCards)
-    );
-    loadData();
+    function applyPayload(data, sourceLabel) {
+      if (!data || !Array.isArray(data.duties)) return false;
+      allDuties = data.duties;
+      if (data.event) el.eventTitle.textContent = data.event;
+      const ts = data.updatedAt ? new Date(data.updatedAt).toLocaleString('hi-IN') : new Date().toLocaleString('hi-IN');
+      el.updated.textContent = `Last synced: ${ts} (${sourceLabel})`;
+      renderStats(data.counts || computeCounts(allDuties));
+      populateDates(allDuties);
+      renderCards();
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data })); } catch (_) {}
+      return true;
+    }
+
+    function cleanupJsonp(cbName) {
+      clearTimeout(timeoutId);
+      if (activeScriptEl && activeScriptEl.parentNode) activeScriptEl.parentNode.removeChild(activeScriptEl);
+      activeScriptEl = null;
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+    }
+
+    function parseCsvRows(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; continue; }
+        if (ch === '"') { inQuotes = !inQuotes; continue; }
+        if (ch === ',' && !inQuotes) { row.push(cell); cell = ''; continue; }
+        if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell); cell = '';
+          if (row.some(v => v.trim() !== '')) rows.push(row);
+          row = [];
+          continue;
+        }
+        cell += ch;
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    async function tryCsvFallback() {
+      if (!SHEET_CSV_URL) return false;
+      const res = await fetch(`${SHEET_CSV_URL}${SHEET_CSV_URL.includes('?') ? '&' : '?'}t=${Date.now()}`);
+      if (!res.ok) return false;
+      const csv = await res.text();
+      const rows = parseCsvRows(csv);
+      let headerIdx = -1, idIdx = -1;
+      for (let i = 0; i < rows.length; i++) {
+        const idx = rows[i].findIndex(c => String(c || '').trim() === 'क्रमांक');
+        if (idx !== -1) { headerIdx = i; idIdx = idx; break; }
+      }
+      if (headerIdx === -1) return false;
+      const duties = [];
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const serial = Number(cols[idIdx]);
+        if (!Number.isFinite(serial) || serial <= 0) continue;
+        duties.push({
+          id: serial,
+          date: String(cols[idIdx + 1] || '').trim(),
+          task: String(cols[idIdx + 2] || '').trim(),
+          details: String(cols[idIdx + 3] || '').trim(),
+          owner: String(cols[idIdx + 4] || '').trim(),
+          team: String(cols[idIdx + 5] || '').trim(),
+          timeLocation: String(cols[idIdx + 6] || '').trim(),
+          status: String(cols[idIdx + 7] || 'बाकी').trim(),
+          note: String(cols[idIdx + 8] || '').trim()
+        });
+      }
+      return applyPayload({ updatedAt: new Date().toISOString(), duties }, 'Sheet CSV Fallback');
+    }
+
+    function loadLocalCacheIfAny() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data) {
+          applyPayload(parsed.data, 'Local Cache');
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    async function handleBackendFailure(reason) {
+      const csvOk = await tryCsvFallback().catch(() => false);
+      if (csvOk) {
+        setBanner('warn', `Apps Script उपलब्ध नहीं है (${reason}). Sheet CSV backup से डेटा दिखाया जा रहा है।`);
+        return;
+      }
+      const hadCache = loadLocalCacheIfAny();
+      if (hadCache) {
+        setBanner('warn', `Apps Script उपलब्ध नहीं है (${reason}). पुराना cached डेटा दिख रहा है।`);
+      } else {
+        el.updated.textContent = 'Sync failed';
+        setBanner('err', `Apps Script लोड नहीं हो सका (${reason}). Sheet/Script deploy fix होने तक CSV fallback URL सेट करें।`);
+      }
+    }
+
+    function loadData(forceNoCache = false) {
+      if (!API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) {
+        handleBackendFailure('API_URL missing');
+        return;
+      }
+      el.refreshBtn.disabled = true;
+      const cbName = '__bhandaraCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
+      const sep = API_URL.includes('?') ? '&' : '?';
+      const url = `${API_URL}${sep}callback=${encodeURIComponent(cbName)}${forceNoCache ? '&nocache=1' : ''}&t=${Date.now()}`;
+
+      window[cbName] = (payload) => {
+        cleanupJsonp(cbName);
+        el.refreshBtn.disabled = false;
+        if (payload && payload.error) {
+          handleBackendFailure(payload.error);
+          return;
+        }
+        if (applyPayload(payload, 'Apps Script Live')) {
+          setBanner('', '');
+        } else {
+          handleBackendFailure('Invalid payload');
+        }
+      };
+
+      const script = document.createElement('script');
+      script.src = url;
+      script.async = true;
+      script.onerror = () => {
+        cleanupJsonp(cbName);
+        el.refreshBtn.disabled = false;
+        handleBackendFailure('Script/ORB error');
+      };
+      activeScriptEl = script;
+      document.body.appendChild(script);
+
+      timeoutId = setTimeout(() => {
+        cleanupJsonp(cbName);
+        el.refreshBtn.disabled = false;
+        handleBackendFailure('Timeout');
+      }, 9000);
+    }
+
+    el.refreshBtn.addEventListener('click', () => loadData(true));
+    el.search.addEventListener('input', renderCards);
+    el.date.addEventListener('change', renderCards);
+    el.status.addEventListener('change', renderCards);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) loadData(false);
+    });
+
+    loadLocalCacheIfAny();
+    loadData(true);
+    setInterval(() => {
+      if (!document.hidden) loadData(false);
+    }, AUTO_SYNC_MS);
   </script>
 </body>
 </html>
