@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>भंडारा ड्यूटी बोर्ड — 1 जनवरी 2027</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #fffaf3; color: #222; }
+    header { background: #c2410c; color: #fff; padding: 18px 20px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: #fff; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px; text-align: center; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    select, input, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .card { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 14px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; background: #ffedd5; color: #9a3412; }
+    .meta { font-size: 13px; color: #57534e; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="padding:0;">
+      <h2 style="margin:0;">महादेव युवक मंडल कदरेटी — भंडारा ड्यूटी बोर्ड</h2>
+      <div id="updated" style="font-size:13px;opacity:.9;margin-top:4px;">लोड हो रहा है...</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" id="stats"></section>
+    <section class="controls">
+      <select id="dateFilter"><option value="">सभी तारीखें</option></select>
+      <select id="statusFilter">
+        <option value="">सभी स्थितियां</option>
+        <option value="पूर्ण">पूर्ण</option>
+        <option value="चालू">चालू</option>
+        <option value="नियोजित">नियोजित</option>
+        <option value="बाकी">बाकी</option>
+      </select>
+      <input id="search" placeholder="नाम या काम खोजें..." />
+      <button onclick="loadData()">Refresh</button>
+    </section>
+    <section class="grid" id="cards"></section>
+  </main>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwV_LT15P43mbkKqhu4Ke04ensMpotE4y9_dH-caTYULIcPcSOikGsLdDR3OBlR4ufr4A/exec?format=json';
+    let allDuties = [];
+
+    // index.html ke <script> mein loadData() ko isse replace karein
+function loadData() {
+  google.script.run
+    .withSuccessHandler((data) => {
+      allDuties = data.duties || [];
+      document.getElementById('updated').textContent =
+        'Last synced: ' + new Date(data.updatedAt).toLocaleString('hi-IN');
+      renderStats(data.counts || {});
+      populateDates(allDuties);
+      renderCards();
+    })
+    .withFailureHandler((err) => {
+      document.getElementById('updated').textContent = 'Error: ' + err.message;
+    })
+    .getDutiesData();
+}
+
+
+    function renderStats(c) {
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><strong>${c.total ?? 0}</strong><div>कुल कार्य</div></div>
+        <div class="stat"><strong>${c.done ?? 0}</strong><div>पूर्ण</div></div>
+        <div class="stat"><strong>${c.active ?? 0}</strong><div>चालू</div></div>
+        <div class="stat"><strong>${c.planned ?? 0}</strong><div>नियोजित</div></div>
+        <div class="stat"><strong>${c.pending ?? 0}</strong><div>बाकी</div></div>
+      `;
+    }
+
+    function populateDates(items) {
+      const sel = document.getElementById('dateFilter');
+      const current = sel.value;
+      const dates = [...new Set(items.map(i => i.date).filter(Boolean))].sort();
+      sel.innerHTML = '<option value="">सभी तारीखें</option>' +
+        dates.map(d => `<option value="${d}">${d}</option>`).join('');
+      sel.value = current;
+    }
+
+    function renderCards() {
+      const dVal = document.getElementById('dateFilter').value;
+      const sVal = document.getElementById('statusFilter').value;
+      const qVal = document.getElementById('search').value.trim().toLowerCase();
+
+      const filtered = allDuties.filter(item => {
+        if (dVal && item.date !== dVal) return false;
+        if (sVal && item.status !== sVal) return false;
+        if (qVal && !JSON.stringify(item).toLowerCase().includes(qVal)) return false;
+        return true;
+      });
+
+      document.getElementById('cards').innerHTML = filtered.map(i => `
+        <article class="card">
+          <span class="badge">#${i.id} • ${i.status}</span>
+          <h3 style="margin:8px 0 4px;">${i.task}</h3>
+          <div class="meta"><strong>तारीख:</strong> ${i.date || '-'}</div>
+          <div class="meta"><strong>जिम्मेदार:</strong> ${i.owner || '-'}</div>
+          ${i.team ? `<div class="meta"><strong>टीम:</strong> ${i.team}</div>` : ''}
+          <div class="meta"><strong>समय / स्थान:</strong> ${i.timeLocation || '-'}</div>
+          ${i.details ? `<div class="meta">${i.details}</div>` : ''}
+        </article>
+      `).join('');
+    }
+
+    ['dateFilter', 'statusFilter', 'search'].forEach(id =>
+      document.getElementById(id).addEventListener('input', renderCards)
+    );
+    loadData();
+  </script>
+</body>
+</html>
