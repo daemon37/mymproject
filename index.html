@@ -399,7 +399,7 @@
           handleBackendFailure(payload.error);
           return;
         }
-        if (applyPayload(payload, 'Apps Script Live')) {
+        if (applyPayload(payload, 'Live Data')) {
           setBanner('', '');
         } else {
           handleBackendFailure('Invalid payload');
