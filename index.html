@@ -273,13 +273,6 @@
           <button type="button" id="viewCards" aria-pressed="true">▦ कार्ड</button>
           <button type="button" id="viewTable" aria-pressed="false">☰ सूची</button>
         </div>
-        <label>समूह:
-          <select id="groupBy" aria-label="समूह के अनुसार">
-            <option value="">कोई नहीं</option>
-            <option value="date">तारीख</option>
-            <option value="team">सहयोगी टीम</option>
-          </select>
-        </label>
         <span class="spacer"></span>
         <button type="button" class="btn btn-clear" id="clearBtn" hidden>✕ फ़िल्टर हटाएं</button>
         <button type="button" class="btn" id="copyBtn">📋 कॉपी</button>
@@ -343,7 +336,7 @@
       stats: $('stats'), board: $('board'), empty: $('emptyState'), emptyMsg: $('emptyMsg'),
       search: $('searchInput'), date: $('dateFilter'), status: $('statusFilter'),
       refreshBtn: $('refreshBtn'), refreshTxt: $('refreshTxt'),
-      groupBy: $('groupBy'), viewCards: $('viewCards'), viewTable: $('viewTable'),
+      viewCards: $('viewCards'), viewTable: $('viewTable'),
       clearBtn: $('clearBtn'), emptyClear: $('emptyClear'), countLine: $('countLine'),
       copyBtn: $('copyBtn'), shareBtn: $('shareBtn'), printBtn: $('printBtn'), toast: $('toast')
     };
@@ -418,9 +411,7 @@
       try {
         const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
         if (p.view === 'table' || p.view === 'cards') prefs.view = p.view;
-        if (['', 'date', 'team'].includes(p.group)) prefs.group = p.group;
       } catch (_) {}
-      el.groupBy.value = prefs.group;
       syncViewButtons();
     }
     function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) {} }
@@ -828,7 +819,6 @@
     });
     el.clearBtn.addEventListener('click', clearFilters);
     el.emptyClear.addEventListener('click', clearFilters);
-    el.groupBy.addEventListener('change', () => { prefs.group = el.groupBy.value; savePrefs(); renderCards(); });
     el.viewCards.addEventListener('click', () => { prefs.view = 'cards'; savePrefs(); syncViewButtons(); renderCards(); });
     el.viewTable.addEventListener('click', () => { prefs.view = 'table'; savePrefs(); syncViewButtons(); renderCards(); });
     el.copyBtn.addEventListener('click', async () => {
