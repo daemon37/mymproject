@@ -153,52 +153,9 @@
       border-color: var(--saffron);
     }
 
-    .btn-gold {
-      background: var(--gold);
-      color: var(--maroon);
-      border-color: var(--gold);
-      font-weight: 700;
-      padding: 8px 14px;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, .2);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex: none;
-      white-space: nowrap;
-    }
-
-    .btn-gold:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
-
     button:disabled {
       opacity: .65;
       cursor: not-allowed;
-    }
-
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2.5px solid rgba(124, 29, 29, .25);
-      border-top-color: var(--maroon);
-      animation: spin .8s linear infinite;
-      display: none;
-    }
-
-    .loading .spinner {
-      display: inline-block;
-    }
-
-    .loading .ico {
-      display: none;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
     }
 
     /* ---------- Banner ---------- */
@@ -746,12 +703,6 @@
 
 
 
-    @media (max-width: 560px) {
-      .btn-gold .txt {
-        display: none;
-      }
-    }
-
     @media print {
       body {
         background: #fff;
@@ -769,7 +720,6 @@
         color: #000 !important;
       }
 
-      .btn-gold,
       .chips,
       .toolbar,
       .banner,
@@ -804,10 +754,6 @@
           <span id="updated">Syncing...</span>
         </div>
       </div>
-      <button class="btn-gold" id="refreshBtn" type="button" aria-label="अभी अपडेट करें">
-        <span class="spinner" aria-hidden="true"></span><span class="ico" aria-hidden="true">🔄</span>
-        <span class="txt" id="refreshTxt">अपडेट</span>
-      </button>
     </div>
   </header>
 
@@ -875,7 +821,6 @@
     const PREF_KEY = 'bhandara_ui_prefs_v1';
     const AUTO_SYNC_MS = 30000;
     const JSONP_TIMEOUT_MS = 9000;
-    const REFRESH_COOLDOWN_S = 5;
 
     const STATUS_CLASS = { 'पूर्ण': 'st-done', 'चालू': 'st-active', 'नियोजित': 'st-planned', 'बाकी': 'st-pending' };
 
@@ -883,7 +828,6 @@
     let activeScriptEl = null;
     let timeoutId = null;
     let loading = false;
-    let cooldownTimer = null;
     let eventName = '';
     let archiveOpen = false;
     let rendering = false;
@@ -895,7 +839,6 @@
       eventTitle: $('eventTitle'), updated: $('updated'), banner: $('banner'),
       stats: $('stats'), board: $('board'), empty: $('emptyState'), emptyMsg: $('emptyMsg'),
       search: $('searchInput'), date: $('dateFilter'), status: $('statusFilter'),
-      refreshBtn: $('refreshBtn'), refreshTxt: $('refreshTxt'),
       viewCards: $('viewCards'), viewTable: $('viewTable'),
       clearBtn: $('clearBtn'), emptyClear: $('emptyClear'), countLine: $('countLine'),
       printBtn: $('printBtn')
@@ -1246,28 +1189,8 @@
     }
 
     /* ---------- refresh button state ---------- */
-    function setLoading(on) {
-      loading = on;
-      el.refreshBtn.classList.toggle('loading', on);
-      if (on) { el.refreshBtn.disabled = true; el.refreshTxt.textContent = 'लोड...'; }
-    }
-    function startCooldown() {
-      let left = REFRESH_COOLDOWN_S;
-      clearInterval(cooldownTimer);
-      el.refreshBtn.disabled = true;
-      el.refreshTxt.textContent = `रुकें ${left}s`;
-      cooldownTimer = setInterval(() => {
-        left--;
-        if (left <= 0) {
-          clearInterval(cooldownTimer);
-          el.refreshBtn.disabled = false;
-          el.refreshTxt.textContent = 'अपडेट';
-        } else {
-          el.refreshTxt.textContent = `रुकें ${left}s`;
-        }
-      }, 1000);
-    }
-    function finishLoading() { setLoading(false); startCooldown(); }
+    function setLoading(on) { loading = on; }
+    function finishLoading() { setLoading(false); }
 
     /* ---------- JSONP loader ---------- */
     function loadData(forceNoCache = false) {
@@ -1317,7 +1240,6 @@
     }
 
     /* ---------- events ---------- */
-    el.refreshBtn.addEventListener('click', () => loadData(true));
     el.search.addEventListener('input', renderCards);
     el.date.addEventListener('change', renderCards);
     el.status.addEventListener('change', renderCards);
