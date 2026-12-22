@@ -2,218 +2,434 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c1d1d" />
   <title>महादेव युवक मंडल कदरेटी — भंडारा ड्यूटी बोर्ड</title>
+  <link rel="icon" href="logo-sm.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f5f0;
+      --bg: #faf6ef;
       --card: #ffffff;
-      --ink: #1d2420;
-      --muted: #5b665f;
-      --line: #dfe3dc;
-      --accent: #1f5c3d;
-      --accent-soft: #e6f2eb;
-      --warn-bg: #fff4db;
-      --warn-ink: #7a4b00;
-      --info-bg: #e7f0ff;
-      --info-ink: #184999;
+      --ink: #2b1d14;
+      --muted: #6f5a4b;
+      --line: #e9e0d2;
+      --saffron: #e8731a;
+      --saffron-deep: #c2410c;
+      --maroon: #7c1d1d;
+      --gold: #f5b942;
+      --accent: #1f6b45;
+      --accent-soft: #e4f4ea;
+      --warn-bg: #fff1d1;
+      --warn-ink: #7a4300;
+      --info-bg: #e6efff;
+      --info-ink: #1d4ba0;
       --err-bg: #fde8e8;
       --err-ink: #9b1c1c;
+      --pend-bg: #f3ece4;
+      --pend-ink: #5e4532;
+      --shadow: 0 1px 3px rgba(60, 30, 10, 0.08);
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      font-family: "Noto Sans Devanagari", "Mukta", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.5;
+      font-size: 16px;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
-    header {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 18px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .meta { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
-    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    button, select, input {
-      font: inherit;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      padding: 8px 12px;
-    }
-    button.primary {
-      background: var(--accent);
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 14px calc(56px + var(--safe-b)); }
+    [hidden] { display: none !important; }
+
+    /* ---------- Sticky header ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, var(--maroon) 0%, var(--saffron-deep) 60%, var(--saffron) 100%);
       color: #fff;
-      border-color: var(--accent);
-      cursor: pointer;
-      font-weight: 600;
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 3px 12px rgba(0,0,0,.2);
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 8px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo { width: 46px; height: 46px; border-radius: 50%; flex: none; background: #fff; border: 2px solid var(--gold); box-shadow: 0 2px 6px rgba(0,0,0,.3); object-fit: cover; }
+    .titles { min-width: 0; flex: 1; }
+    h1 {
+      margin: 0; font-size: clamp(.95rem, 3.6vw, 1.35rem); font-weight: 800; line-height: 1.25;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .sub { font-size: .74rem; color: #ffe7c2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    button, select, input {
+      font: inherit; color: var(--ink);
+      border-radius: 12px; border: 1.5px solid var(--line); background: #fff;
+      padding: 10px 12px; min-height: 44px;
+    }
+    button { cursor: pointer; }
+    input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid rgba(232,115,26,.45); outline-offset: 2px; border-color: var(--saffron);
+    }
+    .btn-gold {
+      background: var(--gold); color: var(--maroon); border-color: var(--gold);
+      font-weight: 700; padding: 8px 14px; box-shadow: 0 2px 0 rgba(0,0,0,.2);
+      display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap;
+    }
+    .btn-gold:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+    button:disabled { opacity: .65; cursor: not-allowed; }
+    .spinner {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2.5px solid rgba(124,29,29,.25); border-top-color: var(--maroon);
+      animation: spin .8s linear infinite; display: none;
+    }
+    .loading .spinner { display: inline-block; }
+    .loading .ico { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Banner ---------- */
     .banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      display: none;
-      border: 1px solid transparent;
+      margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: .92rem;
+      border: 1.5px solid transparent; display: flex; gap: 8px; align-items: flex-start;
     }
-    .banner.warn { display: block; background: var(--warn-bg); color: var(--warn-ink); border-color: #f3d28b; }
-    .banner.err { display: block; background: var(--err-bg); color: var(--err-ink); border-color: #f5b5b5; }
-    .banner.ok { display: block; background: var(--accent-soft); color: var(--accent); border-color: #b7dcc6; }
-    .stats {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
+    .banner.live { background: var(--accent-soft); color: var(--accent); border-color: #b7dcc6; }
+    .banner.csv, .banner.cache { background: var(--warn-bg); color: var(--warn-ink); border-color: #f3d28b; }
+    .banner.fail { background: var(--err-bg); color: var(--err-ink); border-color: #f5b5b5; }
+
+    /* ---------- Chips (stat cards) ---------- */
+    .chips {
+      margin: 12px -14px 0; padding: 4px 14px 8px;
+      display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
+      scrollbar-width: none;
     }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      --c: var(--muted);
+      flex: 1 0 84px; scroll-snap-align: start;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: 8px; text-align: center; box-shadow: var(--shadow);
+      min-height: 60px;
     }
-    .stat .num { font-size: 1.35rem; font-weight: 700; }
-    .stat .lbl { font-size: 0.82rem; color: var(--muted); }
-    .filters {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: 1fr repeat(2, minmax(150px, 210px));
-      gap: 10px;
+    .chip .num { font-size: 1.4rem; font-weight: 700; line-height: 1.15; color: var(--c); }
+    .chip .lbl { font-size: .78rem; color: var(--muted); font-weight: 600; }
+    .chip[aria-pressed="true"] { background: var(--c); border-color: var(--c); }
+    .chip[aria-pressed="true"] .num, .chip[aria-pressed="true"] .lbl { color: #fff; }
+    .chip.s-done { --c: var(--accent); }
+    .chip.s-active { --c: #2f6bd8; }
+    .chip.s-planned { --c: #b9780a; }
+    .chip.s-pending { --c: #8a6a52; }
+
+    .progress { margin-top: 2px; background: transparent; border: 0; padding: 4px 2px; box-shadow: none; }
+    .progress-top { display: flex; justify-content: space-between; font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .bar { margin-top: 5px; height: 6px; background: #eadfce; border-radius: 999px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--saffron), var(--accent)); border-radius: 999px; transition: width .6s ease; }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar { margin-top: 12px; display: grid; gap: 10px; grid-template-columns: 1fr 170px 170px; }
+    .toolbar .row2 { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+    .seg button { border: 0; border-radius: 0; background: transparent; padding: 8px 14px; font-weight: 600; color: var(--muted); min-height: 40px; }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .row2 label { font-size: .85rem; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .row2 select { min-height: 40px; padding: 6px 10px; }
+    .spacer { flex: 1; }
+    .btn { font-weight: 600; padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-clear { color: var(--err-ink); border-color: #f5b5b5; background: #fff7f7; }
+    .count-line { font-size: .85rem; color: var(--muted); margin-top: 10px; }
+    @media (max-width: 720px) {
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar input[type=search] { grid-column: 1 / -1; }
     }
-    @media (max-width: 720px) { .filters { grid-template-columns: 1fr; } }
-    .grid {
-      margin-top: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 12px;
+
+    /* ---------- Groups & cards ---------- */
+    .group-h {
+      margin: 20px 0 8px; font-size: .95rem; font-weight: 700; color: var(--maroon);
+      display: flex; align-items: center; gap: 8px;
     }
+    .group-h::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    .group-h small { font-weight: 600; color: var(--muted); }
+    .grid { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .group-h + .grid { margin-top: 0; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
     }
-    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .id-chip { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 16px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .p .lbl { display: block; font-size: .7rem; color: var(--muted); font-weight: 500; letter-spacing: .02em; }
+    .name { display: block; font-size: .95rem; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    td .name { display: inline; font-size: inherit; }
+    .meta-line { font-size: .88rem; color: var(--muted); }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .id-chip { font-size: .8rem; color: var(--muted); font-weight: 700; }
     .badge {
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-      white-space: nowrap;
-      background: #eef1ed;
-      color: #36413a;
+      font-size: .8rem; padding: 3px 11px; border-radius: 999px; font-weight: 700; white-space: nowrap;
+      background: var(--pend-bg); color: var(--pend-ink);
     }
-    .badge.पूर्ण { background: var(--accent-soft); color: var(--accent); }
-    .badge.चालू { background: var(--info-bg); color: var(--info-ink); }
-    .badge.नियोजित { background: var(--warn-bg); color: var(--warn-ink); }
-    .title { font-weight: 700; font-size: 1rem; }
-    .details { font-size: 0.9rem; color: var(--muted); white-space: pre-line; }
-    .kv { font-size: 0.85rem; }
-    .kv strong { color: var(--ink); }
-    .note {
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px dashed var(--line);
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .badge.st-done { background: var(--accent-soft); color: var(--accent); }
+    .badge.st-active { background: var(--info-bg); color: var(--info-ink); }
+    .badge.st-planned { background: var(--warn-bg); color: var(--warn-ink); }
+    .title { font-weight: 800; font-size: 1.25rem; color: var(--maroon); line-height: 1.35; }
+    .details { font-size: .92rem; color: var(--muted); white-space: pre-line; }
+    /* names stand out from surrounding text */
+    .note { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); font-size: .85rem; color: var(--muted); }
+
+    /* ---------- Table view ---------- */
+    .table-wrap { margin-top: 10px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 760px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f6efe2; color: var(--muted); font-weight: 700; font-size: .8rem; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fffaf0; }
+    td.t-task { font-weight: 700; }
+    td .sub-d { color: var(--muted); font-size: .82rem; white-space: pre-line; font-weight: 400; }
+    .group-row td { background: #f6efe2; font-weight: 700; color: var(--maroon); }
+
+    /* ---------- Done / old (minimised, greyed) ---------- */
+    .archive { margin-top: 22px; border: 1.5px dashed #cfc6bb; border-radius: 14px; background: rgba(255,255,255,.55); }
+    .archive > summary { cursor: pointer; padding: 11px 14px; font-weight: 700; color: #7a7066; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+    .archive > summary::-webkit-details-marker { display: none; }
+    .archive > summary::before { content: "▸"; transition: transform .2s; }
+    .archive[open] > summary::before { transform: rotate(90deg); }
+    .archive > summary small { font-weight: 500; }
+    .archive-body { padding: 0 12px 12px; }
+    .archive .card, .archive .table-wrap { filter: grayscale(1); opacity: .6; box-shadow: none; background: #f1eee9; }
+    .archive .card:hover, .archive .table-wrap:hover { opacity: .9; }
+    .archive .group-h { color: #7a7066; }
     .empty {
-      margin-top: 24px;
-      text-align: center;
-      padding: 32px 16px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--muted);
+      margin-top: 22px; text-align: center; padding: 34px 16px; background: var(--card);
+      border: 1.5px dashed var(--line); border-radius: 14px; color: var(--muted);
     }
+    .empty .big { font-size: 2rem; }
+    .empty p { margin: 6px 0 12px; }
+
+    /* ---------- Diagnostics ---------- */
+    .diag { margin-top: 28px; font-size: .82rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; }
+    .diag summary { cursor: pointer; font-weight: 700; padding: 6px 0; width: fit-content; }
+    .diag dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 8px 0; }
+    .diag dt { font-weight: 700; } .diag dd { margin: 0; word-break: break-word; }
+    .diag ol { margin: 6px 0 0; padding-left: 20px; }
+    footer { margin-top: 20px; text-align: center; color: var(--muted); font-size: .85rem; }
+    footer b { color: var(--maroon); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(18px + var(--safe-b)); transform: translateX(-50%) translateY(20px);
+      background: #2b1d14; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: .9rem;
+      opacity: 0; pointer-events: none; transition: all .25s; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+
+    @media (max-width: 560px) { .btn-gold .txt { display: none; } }
+    @media print {
+      body { background: #fff; }
+      .topbar { position: static; background: #fff; color: #000; box-shadow: none; border-bottom: 2px solid #000; }
+      .topbar * { color: #000 !important; }
+      .btn-gold, .chips, .toolbar, .banner, .diag, .toast, .progress { display: none !important; }
+      h1 { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img class="logo" src="logo-sm.png" width="46" height="46" alt="महादेव युवक मंडल कदरेटी लोगो" />
+      <div class="titles">
         <h1 id="eventTitle">महादेव युवक मंडल कदरेटी — भंडारा ड्यूटी बोर्ड</h1>
-        <div class="meta" id="updated">Syncing...</div>
+        <div class="sub">
+          <span id="updated">Syncing...</span>
+        </div>
       </div>
-      <div class="actions">
-        <button class="primary" id="refreshBtn" type="button">Refresh Now</button>
-      </div>
-    </header>
+      <button class="btn-gold" id="refreshBtn" type="button" aria-label="अभी अपडेट करें">
+        <span class="spinner" aria-hidden="true"></span><span class="ico" aria-hidden="true">🔄</span>
+        <span class="txt" id="refreshTxt">अपडेट</span>
+      </button>
+    </div>
+  </header>
 
-    <div id="banner" class="banner" role="status"></div>
+  <div class="wrap">
+    <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
 
-    <section class="stats" id="stats"></section>
+    <section class="chips" id="stats" aria-label="स्थिति के अनुसार फ़िल्टर"></section>
 
-    <section class="filters">
-      <input id="searchInput" type="search" placeholder="कार्य, ज़िम्मेदार या टीम खोजें..." />
-      <select id="dateFilter"><option value="">सभी तारीखें</option></select>
-      <select id="statusFilter">
-        <option value="">सभी स्थिति</option>
-        <option value="पूर्ण">पूर्ण</option>
-        <option value="चालू">चालू</option>
-        <option value="नियोजित">नियोजित</option>
-        <option value="बाकी">बाकी</option>
-      </select>
+    <section class="progress" aria-label="प्रगति">
+      <div class="progress-top"><span>कुल प्रगति</span><span id="progressPct">0%</span></div>
+      <div class="bar"><span id="progressBar"></span></div>
     </section>
 
-    <section class="grid" id="cards"></section>
-    <div class="empty" id="emptyState" style="display:none;">कोई ड्यूटी नहीं मिली।</div>
+    <section class="toolbar" aria-label="फ़िल्टर">
+      <input id="searchInput" type="search" placeholder="🔍 कार्य, ज़िम्मेदार या सहयोगी टीम खोजें..." aria-label="खोजें" autocomplete="off" />
+      <select id="dateFilter" aria-label="तारीख"><option value="">सभी तारीखें</option></select>
+      <select id="statusFilter" aria-label="स्थिति">
+        <option value="">सभी स्थिति</option>
+        <option value="पूर्ण">पूर्ण</option>
+        <option value="बाकी">बाकी</option>
+      </select>
+      <div class="row2">
+        <div class="seg" role="group" aria-label="व्यू">
+          <button type="button" id="viewCards" aria-pressed="true">▦ कार्ड</button>
+          <button type="button" id="viewTable" aria-pressed="false">☰ सूची</button>
+        </div>
+        <label>समूह:
+          <select id="groupBy" aria-label="समूह के अनुसार">
+            <option value="">कोई नहीं</option>
+            <option value="date">तारीख</option>
+            <option value="team">सहयोगी टीम</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-clear" id="clearBtn" hidden>✕ फ़िल्टर हटाएं</button>
+        <button type="button" class="btn" id="copyBtn">📋 कॉपी</button>
+        <button type="button" class="btn" id="shareBtn" hidden>📤 शेयर</button>
+        <button type="button" class="btn" id="printBtn">🖨 प्रिंट</button>
+      </div>
+    </section>
+
+    <div class="count-line" id="countLine" aria-live="polite"></div>
+
+    <main id="board"></main>
+
+    <div class="empty" id="emptyState" hidden>
+      <div class="big">🙏</div>
+      <p id="emptyMsg">कोई ड्यूटी नहीं मिली।</p>
+      <button type="button" class="btn btn-clear" id="emptyClear" hidden>✕ फ़िल्टर हटाएं</button>
+    </div>
+
+    <details class="diag" id="diag">
+      <summary>🛠 सिंक विवरण (Diagnostics)</summary>
+      <dl>
+        <dt>स्रोत</dt><dd id="dgSource">—</dd>
+        <dt>अंतिम सफल सिंक</dt><dd id="dgOk">—</dd>
+        <dt>सर्वर अपडेट समय</dt><dd id="dgServer">—</dd>
+        <dt>अंतिम त्रुटि</dt><dd id="dgErr">—</dd>
+      </dl>
+      <div>हाल की गतिविधि:</div>
+      <ol id="dgLog"></ol>
+    </details>
+
+    <footer>सेवा ही परम धर्म · <b>महादेव युवक मंडल कदरेटी</b></footer>
   </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbwV_LT15P43mbkKqhu4Ke04ensMpotE4y9_dH-caTYULIcPcSOikGsLdDR3OBlR4ufr4A/exec';
     // Optional fallback: Google Sheet -> File -> Share -> Publish to web -> CSV link
     const SHEET_CSV_URL = '';
     const CACHE_KEY = 'bhandara_duties_cache_v1';
+    const PREF_KEY = 'bhandara_ui_prefs_v1';
     const AUTO_SYNC_MS = 30000;
+    const JSONP_TIMEOUT_MS = 9000;
+    const REFRESH_COOLDOWN_S = 5;
+
+    const STATUS_CLASS = { 'पूर्ण': 'st-done', 'चालू': 'st-active', 'नियोजित': 'st-planned', 'बाकी': 'st-pending' };
 
     let allDuties = [];
     let activeScriptEl = null;
     let timeoutId = null;
+    let loading = false;
+    let cooldownTimer = null;
+    let eventName = '';
+    let archiveOpen = false;
+    let rendering = false;
+    let prefs = { view: 'cards', group: '' };
+    const diag = { source: '—', lastOk: null, serverTs: '', lastErr: '', log: [] };
 
+    const $ = (id) => document.getElementById(id);
     const el = {
-      eventTitle: document.getElementById('eventTitle'),
-      updated: document.getElementById('updated'),
-      banner: document.getElementById('banner'),
-      stats: document.getElementById('stats'),
-      cards: document.getElementById('cards'),
-      empty: document.getElementById('emptyState'),
-      search: document.getElementById('searchInput'),
-      date: document.getElementById('dateFilter'),
-      status: document.getElementById('statusFilter'),
-      refreshBtn: document.getElementById('refreshBtn')
+      eventTitle: $('eventTitle'), updated: $('updated'), banner: $('banner'),
+      stats: $('stats'), board: $('board'), empty: $('emptyState'), emptyMsg: $('emptyMsg'),
+      search: $('searchInput'), date: $('dateFilter'), status: $('statusFilter'),
+      refreshBtn: $('refreshBtn'), refreshTxt: $('refreshTxt'),
+      groupBy: $('groupBy'), viewCards: $('viewCards'), viewTable: $('viewTable'),
+      clearBtn: $('clearBtn'), emptyClear: $('emptyClear'), countLine: $('countLine'),
+      copyBtn: $('copyBtn'), shareBtn: $('shareBtn'), printBtn: $('printBtn'), toast: $('toast')
     };
 
-    function setBanner(type, text) {
-      if (!text) {
-        el.banner.className = 'banner';
-        el.banner.textContent = '';
-        return;
-      }
-      el.banner.className = `banner ${type}`;
-      el.banner.textContent = text;
-    }
-
+    /* ---------- helpers ---------- */
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
+    function statusOf(d) { return d.status || 'बाकी'; }
+    function stClass(d) { return STATUS_CLASS[statusOf(d)] || 'st-pending'; }
+    function fmtDate(s) {
+      if (!s) return 'तारीख तय नहीं';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const dt = new Date(s + 'T00:00:00');
+        if (!isNaN(dt)) return dt.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      return s;
+    }
+    function todayIso() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    }
+    // completed, or dated before today
+    function isArchived(d, today) {
+      if (d.status === 'पूर्ण') return true;
+      return /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') && d.date < today;
+    }
+    function nowStr() { return new Date().toLocaleTimeString('hi-IN'); }
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2200);
+    }
 
+    /* ---------- diagnostics & banner ---------- */
+    function logDiag(msg) {
+      diag.log.unshift(`${nowStr()} — ${msg}`);
+      diag.log = diag.log.slice(0, 8);
+      renderDiag();
+    }
+    function renderDiag() {
+      $('dgSource').textContent = diag.source;
+      $('dgOk').textContent = diag.lastOk ? diag.lastOk.toLocaleString('hi-IN') : '—';
+      $('dgServer').textContent = diag.serverTs || '—';
+      $('dgErr').textContent = diag.lastErr || 'कोई नहीं';
+      $('dgLog').innerHTML = diag.log.map(l => `<li>${escapeHtml(l)}</li>`).join('');
+    }
+    const SRC = {
+      live:  { cls: 'live',  label: 'Apps Script Live' },
+      csv:   { cls: 'csv',   label: 'Sheet CSV Fallback' },
+      cache: { cls: 'cache', label: 'Local Cache' },
+      fail:  { cls: 'fail',  label: 'Sync Failed' }
+    };
+    function setSource(kind) {
+      const s = SRC[kind];
+      diag.source = s.label;
+      renderDiag();
+    }
+    function setBanner(kind, text) {
+      if (!text) { el.banner.hidden = true; el.banner.textContent = ''; el.banner.className = 'banner'; return; }
+      el.banner.hidden = false;
+      el.banner.className = 'banner ' + kind;
+      const icon = { live: '✅', csv: '⚠️', cache: '⚠️', fail: '❌' }[kind] || '';
+      el.banner.innerHTML = `<span aria-hidden="true">${icon}</span><span>${escapeHtml(text)}</span>`;
+    }
+
+    /* ---------- prefs ---------- */
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+        if (p.view === 'table' || p.view === 'cards') prefs.view = p.view;
+        if (['', 'date', 'team'].includes(p.group)) prefs.group = p.group;
+      } catch (_) {}
+      el.groupBy.value = prefs.group;
+      syncViewButtons();
+    }
+    function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) {} }
+    function syncViewButtons() {
+      el.viewCards.setAttribute('aria-pressed', String(prefs.view === 'cards'));
+      el.viewTable.setAttribute('aria-pressed', String(prefs.view === 'table'));
+    }
+
+    /* ---------- stats ---------- */
     function computeCounts(duties) {
       return {
         total: duties.length,
@@ -223,74 +439,214 @@
         pending: duties.filter(d => d.status === 'बाकी').length
       };
     }
-
     function renderStats(counts) {
+      const cur = el.status.value;
       const items = [
-        ['कुल कार्य', counts.total ?? 0],
-        ['पूर्ण', counts.done ?? 0],
-        ['चालू', counts.active ?? 0],
-        ['नियोजित', counts.planned ?? 0],
-        ['बाकी', counts.pending ?? 0]
+        ['कुल कार्य', counts.total ?? 0, '', ''],
+        ['पूर्ण', counts.done ?? 0, 's-done', 'पूर्ण'],
+        ['बाकी', Math.max((Number(counts.total) || 0) - (Number(counts.done) || 0), 0), 's-pending', 'बाकी']
       ];
-      el.stats.innerHTML = items.map(([lbl, num]) => `
-        <div class="stat"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>
-      `).join('');
+      el.stats.innerHTML = items.map(([lbl, num, cls, val]) => `
+        <button type="button" class="chip ${cls}" data-status="${val}" aria-pressed="${cur === val}">
+          <div class="num">${escapeHtml(num)}</div><div class="lbl">${lbl}</div>
+        </button>`).join('');
+      const total = Number(counts.total) || 0;
+      const pct = total ? Math.round(((Number(counts.done) || 0) / total) * 100) : 0;
+      $('progressPct').textContent = pct + '% पूर्ण';
+      $('progressBar').style.width = pct + '%';
     }
 
     function populateDates(duties) {
       const prev = el.date.value;
       const dates = [...new Set(duties.map(d => d.date).filter(Boolean))].sort();
       el.date.innerHTML = '<option value="">सभी तारीखें</option>' +
-        dates.map(dt => `<option value="${escapeHtml(dt)}">${escapeHtml(dt)}</option>`).join('');
+        dates.map(dt => `<option value="${escapeHtml(dt)}">${escapeHtml(fmtDate(dt))}</option>`).join('');
       if (dates.includes(prev)) el.date.value = prev;
     }
 
-    function renderCards() {
+    /* ---------- filtering & rendering ---------- */
+    function getFiltered() {
       const q = el.search.value.trim().toLowerCase();
       const dt = el.date.value;
       const st = el.status.value;
-
-      const filtered = allDuties.filter(d => {
+      return allDuties.filter(d => {
         if (dt && d.date !== dt) return false;
-        if (st && d.status !== st) return false;
+        // two filters only: पूर्ण, or बाकी = everything not yet पूर्ण
+        if (st === 'पूर्ण' && statusOf(d) !== 'पूर्ण') return false;
+        if (st === 'बाकी' && statusOf(d) === 'पूर्ण') return false;
         if (!q) return true;
         const hay = [d.id, d.task, d.details, d.owner, d.team, d.timeLocation, d.note].join(' ').toLowerCase();
         return hay.includes(q);
       });
+    }
+    function filtersActive() { return !!(el.search.value.trim() || el.date.value || el.status.value); }
 
-      if (!filtered.length) {
-        el.cards.innerHTML = '';
-        el.empty.style.display = 'block';
-        return;
-      }
+    function groupDuties(list) {
+      if (!prefs.group) return [{ key: '', items: list }];
+      const field = prefs.group;
+      const map = new Map();
+      list.forEach(d => {
+        const k = String(d[field] || '').trim();
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(d);
+      });
+      const keys = [...map.keys()].sort((a, b) => {
+        if (!a) return 1;
+        if (!b) return -1;
+        return a.localeCompare(b, 'hi');
+      });
+      return keys.map(k => ({
+        key: k ? (field === 'date' ? fmtDate(k) : k) : (field === 'date' ? 'तारीख तय नहीं' : 'सहयोगी टीम तय नहीं'),
+        items: map.get(k)
+      }));
+    }
 
-      el.empty.style.display = 'none';
-      el.cards.innerHTML = filtered.map(d => `
-        <article class="card">
+    function cardHtml(d) {
+      return `
+        <article class="card ${stClass(d)}">
           <div class="card-top">
-            <span class="id-chip">#${escapeHtml(d.id)} · ${escapeHtml(d.date || 'तारीख तय नहीं')}</span>
-            <span class="badge ${escapeHtml(d.status || 'बाकी')}">${escapeHtml(d.status || 'बाकी')}</span>
+            <span class="id-chip">#${escapeHtml(d.id)} · ${escapeHtml(fmtDate(d.date))}</span>
+            <span class="badge ${stClass(d)}">${escapeHtml(statusOf(d))}</span>
           </div>
           <div class="title">${escapeHtml(d.task || 'बिना शीर्षक')}</div>
           ${d.details ? `<div class="details">${escapeHtml(d.details)}</div>` : ''}
-          ${d.owner ? `<div class="kv"><strong>ज़िम्मेदार:</strong> ${escapeHtml(d.owner)}</div>` : ''}
-          ${d.team ? `<div class="kv"><strong>टीम:</strong> ${escapeHtml(d.team)}</div>` : ''}
-          ${d.timeLocation ? `<div class="kv"><strong>समय / स्थान:</strong> ${escapeHtml(d.timeLocation)}</div>` : ''}
+          ${(d.owner || d.team) ? `<div class="people">
+            ${d.owner ? `<div class="p"><span class="lbl">ज़िम्मेदार</span><span class="name">${escapeHtml(d.owner)}</span></div>` : ''}
+            ${d.team ? `<div class="p"><span class="lbl">सहयोगी टीम</span><span class="name">${escapeHtml(d.team)}</span></div>` : ''}
+          </div>` : ''}
+          ${d.timeLocation ? `<div class="meta-line">🕒 ${escapeHtml(d.timeLocation)}</div>` : ''}
           ${d.note ? `<div class="note">${escapeHtml(d.note)}</div>` : ''}
-        </article>
-      `).join('');
+        </article>`;
+    }
+    function rowHtml(d) {
+      return `
+        <tr>
+          <td>${escapeHtml(d.id)}</td>
+          <td>${escapeHtml(fmtDate(d.date))}</td>
+          <td class="t-task">${escapeHtml(d.task || 'बिना शीर्षक')}${d.details ? `<div class="sub-d">${escapeHtml(d.details)}</div>` : ''}</td>
+          <td>${d.owner ? `<span class="name">${escapeHtml(d.owner)}</span>` : '—'}</td>
+          <td>${d.team ? `<span class="name">${escapeHtml(d.team)}</span>` : '—'}</td>
+          <td>${escapeHtml(d.timeLocation || '—')}</td>
+          <td><span class="badge ${stClass(d)}">${escapeHtml(statusOf(d))}</span></td>
+          <td>${escapeHtml(d.note || '')}</td>
+        </tr>`;
     }
 
-    function applyPayload(data, sourceLabel) {
+    function renderCards() {
+      const filtered = getFiltered();
+      const active = filtersActive();
+      el.clearBtn.hidden = !active;
+      el.emptyClear.hidden = !active;
+      el.countLine.textContent = allDuties.length
+        ? `${filtered.length} / ${allDuties.length} कार्य दिख रहे हैं` : '';
+      // keep chips in sync with the status dropdown
+      el.stats.querySelectorAll('.chip').forEach(c =>
+        c.setAttribute('aria-pressed', String(c.dataset.status === el.status.value)));
+
+      if (!filtered.length) {
+        el.board.innerHTML = '';
+        el.empty.hidden = false;
+        el.emptyMsg.textContent = allDuties.length
+          ? 'इन फ़िल्टर से कोई ड्यूटी नहीं मिली।'
+          : 'अभी कोई ड्यूटी उपलब्ध नहीं है।';
+        return;
+      }
+      el.empty.hidden = true;
+
+      const today = todayIso();
+      const focus = [], archive = [];
+      filtered.forEach(d => (isArchived(d, today) ? archive : focus).push(d));
+
+      let html = focus.length ? renderList(focus) : '';
+      if (archive.length) {
+        // auto-open when the user is explicitly looking for done/old items
+        const forceOpen = el.status.value === 'पूर्ण' || !!el.search.value.trim() || !!el.date.value || !focus.length;
+        const open = archiveOpen || forceOpen;
+        html += `<details class="archive" id="archive"${open ? ' open' : ''}>
+          <summary>✔ पूर्ण / पुराने कार्य <small>(${archive.length}) — खोलने के लिए दबाएं</small></summary>
+          <div class="archive-body">${renderList(archive)}</div>
+        </details>`;
+      }
+      rendering = true;
+      el.board.innerHTML = html;
+      rendering = false;
+      const arch = $('archive');
+      if (arch) arch.addEventListener('toggle', () => { if (!rendering) archiveOpen = arch.open; });
+    }
+
+    function renderList(list) {
+      const groups = groupDuties(list);
+      if (prefs.view === 'table') {
+        const head = '<thead><tr><th>#</th><th>तारीख</th><th>कार्य</th><th>ज़िम्मेदार</th><th>सहयोगी टीम</th><th>समय / स्थान</th><th>स्थिति</th><th>टिप्पणी</th></tr></thead>';
+        const body = groups.map(g =>
+          (prefs.group ? `<tr class="group-row"><td colspan="8">${escapeHtml(g.key)} (${g.items.length})</td></tr>` : '') +
+          g.items.map(rowHtml).join('')).join('');
+        return `<div class="table-wrap"><table>${head}<tbody>${body}</tbody></table></div>`;
+      }
+      return groups.map(g =>
+        (prefs.group ? `<h2 class="group-h">${escapeHtml(g.key)} <small>(${g.items.length})</small></h2>` : '') +
+        `<section class="grid">${g.items.map(cardHtml).join('')}</section>`).join('');
+    }
+
+    function clearFilters() {
+      el.search.value = ''; el.date.value = ''; el.status.value = '';
+      renderCards();
+    }
+
+    /* ---------- copy / share / print ---------- */
+    function buildSummary() {
+      const list = getFiltered();
+      const lines = [`🙏 ${eventName || el.eventTitle.textContent}`, `कुल ${list.length} कार्य`, ''];
+      groupDuties(list).forEach(g => {
+        if (prefs.group) lines.push(`■ ${g.key}`);
+        g.items.forEach(d => {
+          const parts = [`#${d.id} ${d.task || 'बिना शीर्षक'} [${statusOf(d)}]`];
+          if (d.owner) parts.push(`ज़िम्मेदार: ${d.owner}`);
+          if (d.team) parts.push(`सहयोगी टीम: ${d.team}`);
+          if (d.timeLocation) parts.push(`समय/स्थान: ${d.timeLocation}`);
+          if (prefs.group !== 'date') parts.push(fmtDate(d.date));
+          lines.push('• ' + parts.join(' | '));
+        });
+        lines.push('');
+      });
+      lines.push(location.href.split('#')[0]);
+      return lines.join('\n');
+    }
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) { return false; }
+    }
+
+    /* ---------- payload ---------- */
+    function applyPayload(data, kind) {
       if (!data || !Array.isArray(data.duties)) return false;
       allDuties = data.duties;
-      if (data.event) el.eventTitle.textContent = data.event;
-      const ts = data.updatedAt ? new Date(data.updatedAt).toLocaleString('hi-IN') : new Date().toLocaleString('hi-IN');
-      el.updated.textContent = `Last synced: ${ts} (${sourceLabel})`;
+      eventName = data.event || eventName;
+      if (data.event) {
+        el.eventTitle.textContent = data.event;
+        document.title = data.event + ' — ड्यूटी बोर्ड';
+      }
+      const ts = data.updatedAt ? new Date(data.updatedAt) : new Date();
+      const tsStr = isNaN(ts) ? '' : ts.toLocaleString('hi-IN');
+      el.updated.textContent = `अपडेट: ${tsStr}`;
+      diag.serverTs = tsStr;
+      setSource(kind);
       renderStats(data.counts || computeCounts(allDuties));
       populateDates(allDuties);
       renderCards();
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data })); } catch (_) {}
+      if (kind !== 'cache') {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data })); } catch (_) {}
+      }
       return true;
     }
 
@@ -298,9 +654,11 @@
       clearTimeout(timeoutId);
       if (activeScriptEl && activeScriptEl.parentNode) activeScriptEl.parentNode.removeChild(activeScriptEl);
       activeScriptEl = null;
-      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      // leave a no-op so a late response cannot throw ReferenceError
+      window[cbName] = function () {};
     }
 
+    /* ---------- CSV fallback ---------- */
     function parseCsvRows(text) {
       const rows = [];
       let row = [], cell = '', inQuotes = false;
@@ -351,7 +709,7 @@
           note: String(cols[idIdx + 8] || '').trim()
         });
       }
-      return applyPayload({ updatedAt: new Date().toISOString(), duties }, 'Sheet CSV Fallback');
+      return applyPayload({ updatedAt: new Date().toISOString(), duties }, 'csv');
     }
 
     function loadLocalCacheIfAny() {
@@ -359,47 +717,79 @@
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.data) {
-          applyPayload(parsed.data, 'Local Cache');
-          return true;
-        }
+        if (parsed && parsed.data) return applyPayload(parsed.data, 'cache');
       } catch (_) {}
       return false;
     }
 
     async function handleBackendFailure(reason) {
-      const csvOk = await tryCsvFallback().catch(() => false);
+      diag.lastErr = `${reason} (${new Date().toLocaleString('hi-IN')})`;
+      logDiag(`Apps Script विफल: ${reason}`);
+      let csvOk = false;
+      try { csvOk = await tryCsvFallback(); } catch (e) { logDiag(`CSV विफल: ${(e && e.message) || e}`); }
       if (csvOk) {
-        setBanner('warn', `Apps Script उपलब्ध नहीं है (${reason}). Sheet CSV backup से डेटा दिखाया जा रहा है।`);
+        diag.lastOk = new Date();
+        logDiag('Sheet CSV से डेटा लोड');
+        setBanner('csv', `Sheet CSV Fallback — Apps Script उपलब्ध नहीं है (${reason}). बैकअप शीट से डेटा दिखाया जा रहा है।`);
         return;
       }
-      const hadCache = loadLocalCacheIfAny();
-      if (hadCache) {
-        setBanner('warn', `Apps Script उपलब्ध नहीं है (${reason}). पुराना cached डेटा दिख रहा है।`);
-      } else {
-        el.updated.textContent = 'Sync failed';
-        setBanner('err', `Apps Script लोड नहीं हो सका (${reason}). Sheet/Script deploy fix होने तक CSV fallback URL सेट करें।`);
+      if (loadLocalCacheIfAny()) {
+        logDiag('Local Cache से डेटा लोड');
+        setBanner('cache', `Local Cache — Apps Script उपलब्ध नहीं है (${reason}). पुराना सेव किया हुआ डेटा दिख रहा है; ताज़ा जानकारी के लिए बाद में फिर कोशिश करें।`);
+        return;
       }
+      setSource('fail');
+      el.updated.textContent = 'सिंक विफल';
+      setBanner('fail', `Sync Failed — डेटा लोड नहीं हो सका (${reason}). कुछ देर बाद 'अपडेट' दबाएं।`);
     }
 
+    /* ---------- refresh button state ---------- */
+    function setLoading(on) {
+      loading = on;
+      el.refreshBtn.classList.toggle('loading', on);
+      if (on) { el.refreshBtn.disabled = true; el.refreshTxt.textContent = 'लोड...'; }
+    }
+    function startCooldown() {
+      let left = REFRESH_COOLDOWN_S;
+      clearInterval(cooldownTimer);
+      el.refreshBtn.disabled = true;
+      el.refreshTxt.textContent = `रुकें ${left}s`;
+      cooldownTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(cooldownTimer);
+          el.refreshBtn.disabled = false;
+          el.refreshTxt.textContent = 'अपडेट';
+        } else {
+          el.refreshTxt.textContent = `रुकें ${left}s`;
+        }
+      }, 1000);
+    }
+    function finishLoading() { setLoading(false); startCooldown(); }
+
+    /* ---------- JSONP loader ---------- */
     function loadData(forceNoCache = false) {
+      if (loading) return;
       if (!API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) {
         handleBackendFailure('API_URL missing');
         return;
       }
-      el.refreshBtn.disabled = true;
+      setLoading(true);
+      logDiag('Apps Script से डेटा मांगा');
       const cbName = '__bhandaraCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
       const sep = API_URL.includes('?') ? '&' : '?';
       const url = `${API_URL}${sep}callback=${encodeURIComponent(cbName)}${forceNoCache ? '&nocache=1' : ''}&t=${Date.now()}`;
 
       window[cbName] = (payload) => {
         cleanupJsonp(cbName);
-        el.refreshBtn.disabled = false;
+        finishLoading();
         if (payload && payload.error) {
           handleBackendFailure(payload.error);
           return;
         }
-        if (applyPayload(payload, 'Live Data')) {
+        if (applyPayload(payload, 'live')) {
+          diag.lastOk = new Date();
+          logDiag('Apps Script Live — सफल');
           setBanner('', '');
         } else {
           handleBackendFailure('Invalid payload');
@@ -411,7 +801,7 @@
       script.async = true;
       script.onerror = () => {
         cleanupJsonp(cbName);
-        el.refreshBtn.disabled = false;
+        finishLoading();
         handleBackendFailure('Script/ORB error');
       };
       activeScriptEl = script;
@@ -419,20 +809,47 @@
 
       timeoutId = setTimeout(() => {
         cleanupJsonp(cbName);
-        el.refreshBtn.disabled = false;
+        finishLoading();
         handleBackendFailure('Timeout');
-      }, 9000);
+      }, JSONP_TIMEOUT_MS);
     }
 
+    /* ---------- events ---------- */
     el.refreshBtn.addEventListener('click', () => loadData(true));
     el.search.addEventListener('input', renderCards);
     el.date.addEventListener('change', renderCards);
     el.status.addEventListener('change', renderCards);
+    el.stats.addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      const v = b.dataset.status;
+      el.status.value = (el.status.value === v) ? '' : v;
+      renderCards();
+    });
+    el.clearBtn.addEventListener('click', clearFilters);
+    el.emptyClear.addEventListener('click', clearFilters);
+    el.groupBy.addEventListener('change', () => { prefs.group = el.groupBy.value; savePrefs(); renderCards(); });
+    el.viewCards.addEventListener('click', () => { prefs.view = 'cards'; savePrefs(); syncViewButtons(); renderCards(); });
+    el.viewTable.addEventListener('click', () => { prefs.view = 'table'; savePrefs(); syncViewButtons(); renderCards(); });
+    el.copyBtn.addEventListener('click', async () => {
+      showToast((await copyText(buildSummary())) ? '✅ सारांश कॉपी हो गया' : 'कॉपी नहीं हो सका');
+    });
+    el.printBtn.addEventListener('click', () => window.print());
+    if (navigator.share) {
+      el.shareBtn.hidden = false;
+      el.shareBtn.addEventListener('click', async () => {
+        try { await navigator.share({ title: eventName || document.title, text: buildSummary() }); }
+        catch (_) { /* user cancelled */ }
+      });
+    }
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) loadData(false);
     });
 
-    loadLocalCacheIfAny();
+    /* ---------- boot ---------- */
+    loadPrefs();
+    renderDiag();
+    if (loadLocalCacheIfAny()) logDiag('Local Cache से तुरंत दिखाया');
     loadData(true);
     setInterval(() => {
       if (!document.hidden) loadData(false);
@@ -440,4 +857,3 @@
   </script>
 </body>
 </html>
-
