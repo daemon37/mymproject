@@ -688,8 +688,21 @@
       padding-left: 20px;
     }
 
-    .print-row { margin-top: 10px; }
-    .print-link { background: none; border: 0; min-height: 36px; padding: 6px 10px; font-size: .8rem; color: var(--muted); text-decoration: underline; }
+    .privacy-note { margin: 10px auto 0; max-width: 520px; font-size: .74rem; color: var(--muted); }
+    .print-row {
+      margin-top: 10px;
+    }
+
+    .print-link {
+      background: none;
+      border: 0;
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: .8rem;
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
     footer {
       margin-top: 20px;
       text-align: center;
@@ -725,6 +738,7 @@
       .banner,
       .diag,
       .print-row,
+      .privacy-note,
       .progress {
         display: none !important;
       }
@@ -748,8 +762,8 @@
     <div class="topbar-inner">
       <img class="logo" src="logo-sm.png" width="46" height="46" alt="महादेव युवक मंडल कदरेटी लोगो" />
       <div class="titles">
-        <h1 id="eventTitle">महादेव युवक मंडल कदरेटी </h1>
-        <div class="reg-line">📋 भंडारा ड्यूटी रजिस्टर(1 जनवरी 2027)</div>
+        <h1 id="eventTitle">महादेव युवक मंडल कदरेटी</h1>
+        <div class="reg-line">📋 भंडारा ड्यूटी रजिस्टर</div>
         <div class="sub">
           <span id="updated">Syncing...</span>
         </div>
@@ -1260,7 +1274,78 @@
     });
 
     /* ---------- boot ---------- */
+
+    /* ---------- visit analytics (IP, device, time) ---------- */
+    // One record per page load (not per 30s auto-sync). Sent to the same Apps Script
+    // web app with action=visit; the Apps Script appends it to a "Visits" sheet.
+    const VISIT_LOG_ENABLED = true;
+    const IP_LOOKUP_URL = 'https://api.ipify.org?format=json';
+
+    function parseDevice(ua) {
+      let m;
+      if ((m = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\sBuild|[;)])/))) return m[1].trim();
+      if (/iPhone/.test(ua)) return 'iPhone';
+      if (/iPad/.test(ua)) return 'iPad';
+      if (/Windows/.test(ua)) return 'Windows PC';
+      if (/Macintosh|Mac OS X/.test(ua)) return 'Mac';
+      if (/CrOS/.test(ua)) return 'Chromebook';
+      if (/Linux/.test(ua)) return 'Linux';
+      return 'Unknown';
+    }
+    function parseBrowser(ua) {
+      if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+      if (/Edg\//.test(ua)) return 'Edge';
+      if (/OPR\/|Opera/.test(ua)) return 'Opera';
+      if (/Firefox\//.test(ua)) return 'Firefox';
+      if (/Chrome\//.test(ua)) return 'Chrome';
+      if (/Safari\//.test(ua)) return 'Safari';
+      return 'Other';
+    }
+    async function getDeviceName() {
+      const ua = navigator.userAgent || '';
+      let name = parseDevice(ua);
+      try { // Chrome on Android exposes the real model via Client Hints
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+          const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+          if (h.model) name = h.model;
+          else if (name === 'Unknown' && h.platform) name = h.platform;
+        }
+      } catch (_) {}
+      return name;
+    }
+    async function getPublicIp() {
+      try {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 4000);
+        const r = await fetch(IP_LOOKUP_URL, { signal: ctl.signal, cache: 'no-store' });
+        clearTimeout(t);
+        const j = await r.json();
+        return String(j.ip || 'unknown');
+      } catch (_) { return 'unknown'; }
+    }
+    async function logVisit() {
+      if (!VISIT_LOG_ENABLED || !API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      try {
+        const [ip, device] = await Promise.all([getPublicIp(), getDeviceName()]);
+        const ua = navigator.userAgent || '';
+        const q = new URLSearchParams({
+          action: 'visit',
+          ip,
+          device,
+          browser: parseBrowser(ua),
+          ua: ua.slice(0, 200),
+          visitedAt: new Date().toISOString(),
+          page: location.pathname
+        });
+        // fire-and-forget; response is not needed
+        fetch(`${API_URL}${API_URL.includes('?') ? '&' : '?'}${q.toString()}`, {
+          method: 'GET', mode: 'no-cors', keepalive: true, cache: 'no-store'
+        }).catch(() => {});
+      } catch (_) { /* analytics must never break the page */ }
+    }
+
     loadPrefs();
+    logVisit();
     renderDiag();
     if (loadLocalCacheIfAny()) logDiag('Local Cache से तुरंत दिखाया');
     loadData(true);
