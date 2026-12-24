@@ -652,42 +652,6 @@
     }
 
     /* ---------- Diagnostics ---------- */
-    .diag {
-      margin-top: 28px;
-      font-size: .82rem;
-      color: var(--muted);
-      border-top: 1px dashed var(--line);
-      padding-top: 10px;
-    }
-
-    .diag summary {
-      cursor: pointer;
-      font-weight: 700;
-      padding: 6px 0;
-      width: fit-content;
-    }
-
-    .diag dl {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 3px 12px;
-      margin: 8px 0;
-    }
-
-    .diag dt {
-      font-weight: 700;
-    }
-
-    .diag dd {
-      margin: 0;
-      word-break: break-word;
-    }
-
-    .diag ol {
-      margin: 6px 0 0;
-      padding-left: 20px;
-    }
-
     .privacy-note { margin: 10px auto 0; max-width: 520px; font-size: .74rem; color: var(--muted); }
     .print-row {
       margin-top: 10px;
@@ -736,7 +700,6 @@
       .chips,
       .toolbar,
       .banner,
-      .diag,
       .print-row,
       .privacy-note,
       .progress {
@@ -806,23 +769,8 @@
       <button type="button" class="btn btn-clear" id="emptyClear" hidden>✕ फ़िल्टर हटाएं</button>
     </div>
 
-    <details class="diag" id="diag">
-      <summary>🛠 सिंक विवरण (Diagnostics)</summary>
-      <dl>
-        <dt>स्रोत</dt>
-        <dd id="dgSource">—</dd>
-        <dt>अंतिम सफल सिंक</dt>
-        <dd id="dgOk">—</dd>
-        <dt>सर्वर अपडेट समय</dt>
-        <dd id="dgServer">—</dd>
-        <dt>अंतिम त्रुटि</dt>
-        <dd id="dgErr">—</dd>
-      </dl>
-      <div>हाल की गतिविधि:</div>
-      <ol id="dgLog"></ol>
-    </details>
-
     <footer>सेवा ही परम धर्म · <b>महादेव युवक मंडल कदरेटी</b>
+      <p class="privacy-note">ℹ️ इस पेज पर आने वाले हर व्यक्ति का IP पता, डिवाइस का नाम और आने का समय आयोजन-प्रबंधन हेतु दर्ज किया जाता है।</p>
       <div class="print-row"><button type="button" class="print-link" id="printBtn">🖨 प्रिंट करें</button></div>
     </footer>
   </div>
@@ -846,7 +794,6 @@
     let archiveOpen = false;
     let rendering = false;
     let prefs = { view: 'cards', group: '' };
-    const diag = { source: '—', lastOk: null, serverTs: '', lastErr: '', log: [] };
 
     const $ = (id) => document.getElementById(id);
     const el = {
@@ -886,18 +833,6 @@
     function nowStr() { return new Date().toLocaleTimeString('hi-IN'); }
 
     /* ---------- diagnostics & banner ---------- */
-    function logDiag(msg) {
-      diag.log.unshift(`${nowStr()} — ${msg}`);
-      diag.log = diag.log.slice(0, 8);
-      renderDiag();
-    }
-    function renderDiag() {
-      $('dgSource').textContent = diag.source;
-      $('dgOk').textContent = diag.lastOk ? diag.lastOk.toLocaleString('hi-IN') : '—';
-      $('dgServer').textContent = diag.serverTs || '—';
-      $('dgErr').textContent = diag.lastErr || 'कोई नहीं';
-      $('dgLog').innerHTML = diag.log.map(l => `<li>${escapeHtml(l)}</li>`).join('');
-    }
     const SRC = {
       live: { cls: 'live', label: 'Apps Script Live' },
       csv: { cls: 'csv', label: 'Sheet CSV Fallback' },
@@ -906,8 +841,6 @@
     };
     function setSource(kind) {
       const s = SRC[kind];
-      diag.source = s.label;
-      renderDiag();
     }
     function setBanner(kind, text) {
       if (!text) { el.banner.hidden = true; el.banner.textContent = ''; el.banner.className = 'banner'; return; }
@@ -1099,7 +1032,6 @@
       const ts = data.updatedAt ? new Date(data.updatedAt) : new Date();
       const tsStr = isNaN(ts) ? '' : ts.toLocaleString('hi-IN');
       el.updated.textContent = `अपडेट: ${tsStr}`;
-      diag.serverTs = tsStr;
       setSource(kind);
       renderStats(data.counts || computeCounts(allDuties));
       renderCards();
@@ -1182,24 +1114,19 @@
     }
 
     async function handleBackendFailure(reason) {
-      diag.lastErr = `${reason} (${new Date().toLocaleString('hi-IN')})`;
-      logDiag(`Apps Script विफल: ${reason}`);
       let csvOk = false;
-      try { csvOk = await tryCsvFallback(); } catch (e) { logDiag(`CSV विफल: ${(e && e.message) || e}`); }
+      try { csvOk = await tryCsvFallback(); } catch (_) {}
       if (csvOk) {
-        diag.lastOk = new Date();
-        logDiag('Sheet CSV से डेटा लोड');
         setBanner('csv', `Sheet CSV Fallback — Apps Script उपलब्ध नहीं है (${reason}). बैकअप शीट से डेटा दिखाया जा रहा है।`);
         return;
       }
       if (loadLocalCacheIfAny()) {
-        logDiag('Local Cache से डेटा लोड');
         setBanner('cache', `Local Cache — Apps Script उपलब्ध नहीं है (${reason}). पुराना सेव किया हुआ डेटा दिख रहा है; ताज़ा जानकारी के लिए बाद में फिर कोशिश करें।`);
         return;
       }
       setSource('fail');
       el.updated.textContent = 'सिंक विफल';
-      setBanner('fail', `Sync Failed — डेटा लोड नहीं हो सका (${reason}). कुछ देर बाद 'अपडेट' दबाएं।`);
+      setBanner('fail', `Sync Failed — डेटा लोड नहीं हो सका (${reason}). कुछ देर बाद पेज दोबारा खोलें।`);
     }
 
     /* ---------- refresh button state ---------- */
@@ -1214,7 +1141,6 @@
         return;
       }
       setLoading(true);
-      logDiag('Apps Script से डेटा मांगा');
       const cbName = '__bhandaraCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
       const sep = API_URL.includes('?') ? '&' : '?';
       const url = `${API_URL}${sep}callback=${encodeURIComponent(cbName)}${forceNoCache ? '&nocache=1' : ''}&t=${Date.now()}`;
@@ -1227,8 +1153,6 @@
           return;
         }
         if (applyPayload(payload, 'live')) {
-          diag.lastOk = new Date();
-          logDiag('Apps Script Live — सफल');
           setBanner('', '');
         } else {
           handleBackendFailure('Invalid payload');
@@ -1346,9 +1270,7 @@
 
     loadPrefs();
     logVisit();
-    renderDiag();
-    if (loadLocalCacheIfAny()) logDiag('Local Cache से तुरंत दिखाया');
-    loadData(true);
+    if (loadLocalCacheIfAny())    loadData(true);
     setInterval(() => {
       if (!document.hidden) loadData(false);
     }, AUTO_SYNC_MS);
