@@ -770,6 +770,7 @@
     </div>
 
     <footer>सेवा ही परम धर्म · <b>महादेव युवक मंडल कदरेटी</b>
+      <p class="privacy-note">ℹ️ इस पेज पर आने वाले हर व्यक्ति का IP पता, डिवाइस का नाम और आने का समय आयोजन-प्रबंधन हेतु दर्ज किया जाता है। अनुमति देने पर आपकी लोकेशन भी दर्ज होगी; अनुमति न देने पर पेज पहले जैसा ही चलेगा।</p>
       <div class="print-row"><button type="button" class="print-link" id="printBtn">🖨 प्रिंट करें</button></div>
     </footer>
   </div>
@@ -1202,6 +1203,7 @@
     // One record per page load (not per 30s auto-sync). Sent to the same Apps Script
     // web app with action=visit; the Apps Script appends it to a "Visits" sheet.
     const VISIT_LOG_ENABLED = true;
+    const VISIT_ID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2, 10);
     const IP_LOOKUP_URL = 'https://api.ipify.org?format=json';
 
     function parseDevice(ua) {
@@ -1253,6 +1255,7 @@
         const ua = navigator.userAgent || '';
         const q = new URLSearchParams({
           action: 'visit',
+          id: VISIT_ID,
           ip,
           device,
           browser: parseBrowser(ua),
@@ -1267,8 +1270,73 @@
       } catch (_) { /* analytics must never break the page */ }
     }
 
+    /* ---------- optional location (non-blocking, asked once, after first interaction) ---------- */
+    // Never delays rendering or data load. Flow:
+    //  - permission already granted  -> read silently in the background, no prompt
+    //  - permission denied           -> record "denied" once, never ask again
+    //  - permission not yet decided  -> ask once, only after the visitor's first tap/scroll/keypress
+    //                                   (so the browser prompt never appears over a blank page)
+    // Result is sent as a follow-up record (action=location) tied to the same VISIT_ID.
+    const LOCATION_ENABLED = true;
+    const LOC_ASKED_KEY = 'bhandara_loc_asked_v1';
+    const LOC_REASK_MS = 7 * 24 * 3600 * 1000;
+    let locSent = false;
+
+    function sendLocation(fields) {
+      if (locSent) return;
+      locSent = true;
+      try {
+        const q = new URLSearchParams({ action: 'location', id: VISIT_ID, ...fields });
+        fetch(`${API_URL}${API_URL.includes('?') ? '&' : '?'}${q.toString()}`, {
+          method: 'GET', mode: 'no-cors', keepalive: true, cache: 'no-store'
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    function readPosition() {
+      if (!navigator.geolocation) { sendLocation({ status: 'unavailable' }); return; }
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (p) => sendLocation({
+            status: 'granted',
+            lat: p.coords.latitude.toFixed(6),
+            lng: p.coords.longitude.toFixed(6),
+            acc: Math.round(p.coords.accuracy)
+          }),
+          (e) => sendLocation({ status: e && e.code === 1 ? 'denied' : (e && e.code === 3 ? 'timeout' : 'unavailable') }),
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+        );
+      } catch (_) { sendLocation({ status: 'unavailable' }); }
+    }
+    function askAfterFirstInteraction() {
+      let done = false;
+      const go = () => {
+        if (done) return;
+        done = true;
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => window.removeEventListener(t, go, true));
+        try { localStorage.setItem(LOC_ASKED_KEY, String(Date.now())); } catch (_) {}
+        setTimeout(readPosition, 1500); // let the tap finish first
+      };
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => window.addEventListener(t, go, { capture: true, passive: true }));
+    }
+    async function initLocation() {
+      if (!LOCATION_ENABLED || !API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      if (!navigator.geolocation || !window.isSecureContext) return;
+      try {
+        let state = 'prompt';
+        if (navigator.permissions && navigator.permissions.query) {
+          try { state = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (_) {}
+        }
+        if (state === 'granted') { readPosition(); return; }
+        if (state === 'denied') { sendLocation({ status: 'denied' }); return; }
+        const last = Number(localStorage.getItem(LOC_ASKED_KEY) || 0);
+        if (last && Date.now() - last < LOC_REASK_MS) return; // asked recently, no decision yet
+        askAfterFirstInteraction();
+      } catch (_) { /* location must never break the page */ }
+    }
+
     loadPrefs();
     logVisit();
+    initLocation();
     if (loadLocalCacheIfAny())    loadData(true);
     setInterval(() => {
       if (!document.hidden) loadData(false);
