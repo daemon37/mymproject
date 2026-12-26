@@ -7,10 +7,13 @@
   <meta name="theme-color" content="#7c1d1d" />
   <title>ड्यूटी रजिस्टर — महादेव युवक मंडल कदरेटी भंडारा</title>
   <link rel="icon" href="logo-sm.png" type="image/png" />
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet" />
+    rel="stylesheet" media="print" onload="this.media=\'all\'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" /></noscript>
   <style>
     :root {
       --bg: #faf6ef;
@@ -633,6 +636,8 @@
       color: #7a7066;
     }
 
+    .skel { min-height: 150px; background: linear-gradient(90deg, #f1ebdf 25%, #faf6ef 50%, #f1ebdf 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
     .empty {
       margin-top: 22px;
       text-align: center;
@@ -728,7 +733,7 @@
         <h1 id="eventTitle">महादेव युवक मंडल कदरेटी</h1>
         <div class="reg-line">📋 भंडारा ड्यूटी रजिस्टर</div>
         <div class="sub">
-          <span id="updated">Syncing...</span>
+          <span id="updated">डेटा लोड हो रहा है…</span>
         </div>
       </div>
     </div>
@@ -761,7 +766,7 @@
 
     <div class="count-line" id="countLine" aria-live="polite"></div>
 
-    <main id="board"></main>
+    <main id="board" aria-busy="true"><div class="grid"><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div></div></main>
 
     <div class="empty" id="emptyState" hidden>
       <div class="big">🙏</div>
@@ -770,6 +775,7 @@
     </div>
 
     <footer>सेवा ही परम धर्म · <b>महादेव युवक मंडल कदरेटी</b>
+      <p class="privacy-note">ℹ️ इस पेज पर आने वाले हर व्यक्ति का IP पता, डिवाइस का नाम और आने का समय आयोजन-प्रबंधन हेतु दर्ज किया जाता है। अनुमति देने पर आपकी लोकेशन भी दर्ज होगी; अनुमति न देने पर पेज पहले जैसा ही चलेगा।</p>
       <div class="print-row"><button type="button" class="print-link" id="printBtn">🖨 प्रिंट करें</button></div>
     </footer>
   </div>
@@ -781,7 +787,7 @@
     const CACHE_KEY = 'bhandara_duties_cache_v1';
     const PREF_KEY = 'bhandara_ui_prefs_v1';
     const AUTO_SYNC_MS = 30000;
-    const JSONP_TIMEOUT_MS = 9000;
+    const JSONP_TIMEOUT_MS = 15000; // Apps Script cold starts can take several seconds
 
     const STATUS_CLASS = { 'पूर्ण': 'st-done', 'चालू': 'st-active', 'नियोजित': 'st-planned', 'बाकी': 'st-pending' };
 
@@ -1124,15 +1130,34 @@
         return;
       }
       setSource('fail');
+      renderCards();
       el.updated.textContent = 'सिंक विफल';
       setBanner('fail', `Sync Failed — डेटा लोड नहीं हो सका (${reason}). कुछ देर बाद पेज दोबारा खोलें।`);
     }
 
     /* ---------- refresh button state ---------- */
     function setLoading(on) { loading = on; }
-    function finishLoading() { setLoading(false); }
+    let analyticsStarted = false;
+    // analytics must never compete with the duty data for the first bytes of a slow connection
+    function startAnalytics() {
+      if (analyticsStarted) return;
+      analyticsStarted = true;
+      logVisit();
+      initLocation();
+    }
+    function finishLoading() { setLoading(false); setTimeout(startAnalytics, 300); }
 
     /* ---------- JSONP loader ---------- */
+    let firstRetryDone = false;
+    // first-time visitors have no cache to fall back on: retry once before giving up
+    function failLoad(reason) {
+      if (!allDuties.length && !firstRetryDone) {
+        firstRetryDone = true;
+        setTimeout(() => loadData(false), 800);
+        return;
+      }
+      handleBackendFailure(reason);
+    }
     function loadData(forceNoCache = false) {
       if (loading) return;
       if (!API_URL || API_URL.includes('YOUR_DEPLOYMENT_ID')) {
@@ -1164,7 +1189,7 @@
       script.onerror = () => {
         cleanupJsonp(cbName);
         finishLoading();
-        handleBackendFailure('Script/ORB error');
+        failLoad('Script/ORB error');
       };
       activeScriptEl = script;
       document.body.appendChild(script);
@@ -1172,7 +1197,7 @@
       timeoutId = setTimeout(() => {
         cleanupJsonp(cbName);
         finishLoading();
-        handleBackendFailure('Timeout');
+        failLoad('Timeout');
       }, JSONP_TIMEOUT_MS);
     }
 
@@ -1339,9 +1364,9 @@
     }
 
     loadPrefs();
-    logVisit();
-    initLocation();
-    if (loadLocalCacheIfAny())    loadData(true);
+    loadLocalCacheIfAny();   // instant paint for returning visitors
+    loadData(false);         // everyone (incl. first-time visitors) fetches immediately
+    setTimeout(startAnalytics, 8000); // safety: analytics start even if data is slow
     setInterval(() => {
       if (!document.hidden) loadData(false);
     }, AUTO_SYNC_MS);
