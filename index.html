@@ -368,6 +368,9 @@
     }
 
     .toolbar #nameFilter { width: 100%; font-weight: 600; }
+    .pinned { margin-top: 12px; }
+    .pin-label { font-size: .78rem; font-weight: 700; color: var(--maroon); margin-bottom: 6px; }
+    .pinned .card { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 185, 66, .35); }
     .count-line {
       font-size: .85rem;
       color: var(--muted);
@@ -1014,11 +1017,18 @@
       if (count.has(prev)) el.name.value = prev;   // keep selection across 30s auto-sync
     }
 
+    // This task is always shown first (not frozen, just first in the list), whatever filter is active.
+    // Matched by its beginning, so a later wording change at the end (समन्वय / तालमेल ...) still works.
+    const PINNED_TASK_PREFIX = 'संपूर्ण भंडारा प्रबंधन';
+    const normTask = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+    const isPinned = (d) => normTask(d.task).startsWith(PINNED_TASK_PREFIX);
+
     function getFiltered() {
       const who = el.name.value;
       const dt = el.date.value;
       const st = el.status.value;
       return allDuties.filter(d => {
+        if (isPinned(d)) return false;            // shown separately, always on top
         if (dt && d.date !== dt) return false;
         // two filters only: पूर्ण, or बाकी = everything not yet पूर्ण
         if (st === 'पूर्ण' && statusOf(d) !== 'पूर्ण') return false;
@@ -1086,16 +1096,19 @@
       const active = filtersActive();
       el.clearBtn.hidden = !active;
       el.emptyClear.hidden = !active;
-      el.countLine.textContent = allDuties.length
-        ? `${filtered.length} / ${allDuties.length} कार्य दिख रहे हैं` : '';
+      const pinned = allDuties.filter(isPinned);
+      const pinnedHtml = pinned.length
+        ? `<section class="pinned" aria-label="मुख्य कार्य"><div class="pin-label">📌 मुख्य कार्य</div>${renderList(pinned)}</section>` : '';
+      const others = allDuties.length - pinned.length;
+      el.countLine.textContent = others ? `${filtered.length} / ${others} कार्य दिख रहे हैं` : '';
       // keep chips in sync with the status dropdown
       el.stats.querySelectorAll('.chip').forEach(c =>
         c.setAttribute('aria-pressed', String(c.dataset.status === el.status.value)));
 
       if (!filtered.length) {
-        el.board.innerHTML = '';
+        el.board.innerHTML = pinnedHtml;
         el.empty.hidden = false;
-        el.emptyMsg.textContent = allDuties.length
+        el.emptyMsg.textContent = others
           ? 'इन फ़िल्टर से कोई ड्यूटी नहीं मिली।'
           : 'अभी कोई ड्यूटी उपलब्ध नहीं है।';
         return;
@@ -1106,7 +1119,7 @@
       const focus = [], archive = [];
       filtered.forEach(d => (isArchived(d, today) ? archive : focus).push(d));
 
-      let html = focus.length ? renderList(focus) : '';
+      let html = pinnedHtml + (focus.length ? renderList(focus) : '');
       if (archive.length) {
         // auto-open when the user is explicitly looking for done/old items
         const forceOpen = el.status.value === 'पूर्ण' || !!el.name.value || !!el.date.value || !focus.length;
