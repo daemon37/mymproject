@@ -13,7 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media=\'all\'" />
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" /></noscript>
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" />
+  </noscript>
   <style>
     :root {
       --bg: #faf6ef;
@@ -364,6 +367,7 @@
       background: #fff7f7;
     }
 
+    .toolbar #nameFilter { width: 100%; font-weight: 600; }
     .count-line {
       font-size: .85rem;
       color: var(--muted);
@@ -375,7 +379,7 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .toolbar input[type=search] {
+      .toolbar #nameFilter {
         grid-column: 1 / -1;
       }
     }
@@ -636,8 +640,19 @@
       color: #7a7066;
     }
 
-    .skel { min-height: 150px; background: linear-gradient(90deg, #f1ebdf 25%, #faf6ef 50%, #f1ebdf 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
-    @keyframes shimmer { to { background-position: -200% 0; } }
+    .skel {
+      min-height: 150px;
+      background: linear-gradient(90deg, #f1ebdf 25%, #faf6ef 50%, #f1ebdf 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      to {
+        background-position: -200% 0;
+      }
+    }
+
     .empty {
       margin-top: 22px;
       text-align: center;
@@ -657,7 +672,13 @@
     }
 
     /* ---------- Diagnostics ---------- */
-    .privacy-note { margin: 10px auto 0; max-width: 520px; font-size: .74rem; color: var(--muted); }
+    .privacy-note {
+      margin: 10px auto 0;
+      max-width: 520px;
+      font-size: .74rem;
+      color: var(--muted);
+    }
+
     .print-row {
       margin-top: 10px;
     }
@@ -722,10 +743,44 @@
         transition: none !important;
       }
     }
+
+    /* ---------- frozen top section (header + status chips + progress + name picker) ---------- */
+    .frozen { position: sticky; top: 0; z-index: 30; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+    .topbar { position: static; box-shadow: none; }
+    .frozen-body { background: var(--bg); border-bottom: 1px solid var(--line); padding: 6px 14px 8px; }
+    .frozen-body > * { max-width: 1092px; margin-left: auto; margin-right: auto; }
+    .frozen .chips { margin: 0 auto; padding: 0; gap: 6px; overflow: visible; }
+    .frozen .chip {
+      flex: 1 1 0; min-height: 34px; padding: 3px 6px; border-radius: 10px; box-shadow: none;
+      display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    .frozen .chip .num { font-size: 1.05rem; line-height: 1; }
+    .frozen .chip .lbl { font-size: .78rem; }
+    .frozen .progress { margin: 5px auto 0; padding: 0; display: flex; align-items: center; gap: 8px; background: transparent; border: 0; }
+    .frozen .bar { flex: 1; margin: 0; height: 5px; }
+    .frozen .progress #progressPct { font-size: .72rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .frozen #nameFilter { display: block; width: 100%; margin-top: 6px; min-height: 40px; padding: 6px 12px; font-weight: 700; }
+    @media (max-width: 560px) {
+      .topbar-inner { padding: 6px 12px; gap: 8px; }
+      .logo { width: 38px; height: 38px; }
+      .titles .sub { display: none; }
+      .reg-line { margin-top: 2px; }
+    }
+    .name-wrap { position: relative; margin-top: 6px; }
+    .frozen .name-wrap #nameFilter { margin-top: 0; padding-right: 76px; }
+    .name-clear {
+      position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 50%;
+      border: 0; background: var(--maroon); color: #fff; font-size: .95rem; line-height: 1; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .name-clear:hover { background: var(--saffron-deep); }
+    @media print { .frozen { position: static; box-shadow: none; } .frozen-body { display: none; } }
   </style>
 </head>
 
 <body>
+  <div class="frozen">
   <header class="topbar">
     <div class="topbar-inner">
       <img class="logo" src="logo-sm.png" width="46" height="46" alt="महादेव युवक मंडल कदरेटी लोगो" />
@@ -738,20 +793,23 @@
       </div>
     </div>
   </header>
+  <div class="frozen-body">
+    <section class="chips" id="stats" aria-label="स्थिति के अनुसार फ़िल्टर"></section>
+    <div class="progress" role="progressbar" aria-label="कुल प्रगति" aria-valuemin="0" aria-valuemax="100">
+      <div class="bar"><span id="progressBar"></span></div>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="name-wrap">
+      <select id="nameFilter" aria-label="नाम चुनें"><option value="">👤 अपना नाम चुनें</option></select>
+      <button type="button" id="nameClear" class="name-clear" aria-label="नाम हटाएं, सभी कार्य दिखाएं" title="नाम हटाएं" hidden>✕</button>
+    </div>
+  </div>
+  </div>
 
   <div class="wrap">
     <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
 
-    <section class="chips" id="stats" aria-label="स्थिति के अनुसार फ़िल्टर"></section>
-
-    <section class="progress" aria-label="प्रगति">
-      <div class="progress-top"><span>कुल प्रगति</span><span id="progressPct">0%</span></div>
-      <div class="bar"><span id="progressBar"></span></div>
-    </section>
-
     <section class="toolbar" aria-label="फ़िल्टर">
-      <input id="searchInput" type="search" placeholder="🔍 कार्य, ज़िम्मेदार या सहयोगी टीम खोजें..." aria-label="खोजें"
-        autocomplete="off" />
       <input type="hidden" id="dateFilter" value="" />
       <input type="hidden" id="statusFilter" value="" />
       <div class="row2">
@@ -766,7 +824,13 @@
 
     <div class="count-line" id="countLine" aria-live="polite"></div>
 
-    <main id="board" aria-busy="true"><div class="grid"><div class="card skel"></div><div class="card skel"></div><div class="card skel"></div></div></main>
+    <main id="board" aria-busy="true">
+      <div class="grid">
+        <div class="card skel"></div>
+        <div class="card skel"></div>
+        <div class="card skel"></div>
+      </div>
+    </main>
 
     <div class="empty" id="emptyState" hidden>
       <div class="big">🙏</div>
@@ -803,7 +867,7 @@
     const el = {
       eventTitle: $('eventTitle'), updated: $('updated'), banner: $('banner'),
       stats: $('stats'), board: $('board'), empty: $('emptyState'), emptyMsg: $('emptyMsg'),
-      search: $('searchInput'), date: $('dateFilter'), status: $('statusFilter'),
+      name: $('nameFilter'), nameClear: $('nameClear'), date: $('dateFilter'), status: $('statusFilter'),
       viewCards: $('viewCards'), viewTable: $('viewTable'),
       clearBtn: $('clearBtn'), emptyClear: $('emptyClear'), countLine: $('countLine'),
       printBtn: $('printBtn')
@@ -892,12 +956,65 @@
       const total = Number(counts.total) || 0;
       const pct = total ? Math.round(((Number(counts.done) || 0) / total) * 100) : 0;
       $('progressPct').textContent = pct + '% पूर्ण';
+      document.querySelector('.progress').setAttribute('aria-valuenow', String(pct));
       $('progressBar').style.width = pct + '%';
     }
 
     /* ---------- filtering & rendering ---------- */
+    /* ---------- names (extracted from owner / team, comma separated) ---------- */
+    // split on commas that are NOT inside brackets, e.g. "श्री अ (वार्ड पंच), श्री ब"
+    function splitNames(str) {
+      const out = []; let cur = '', depth = 0;
+      for (const ch of String(str || '')) {
+        if (ch === '(' || ch === '（') depth++;
+        else if (ch === ')' || ch === '）') depth = Math.max(0, depth - 1);
+        if ((ch === ',' || ch === '，' || ch === '،') && depth === 0) { out.push(cur); cur = ''; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out.map(n => n.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    }
+    // Entries that describe a group, not one person, are kept OUT of the dropdown.
+    // Add more words here if a new group label appears in the sheet (whole-word match).
+    const NON_PERSON_WORDS = new Set([
+      'समस्त', 'सभी', 'सारे', 'सब', 'ग्रामवासी', 'ग्रामवासियों', 'गांववासी', 'गाँववासी', 'गांववासियों', 'ग्रामीण', 'ग्रामीणों',
+      'युवक', 'मंडल', 'मण्डल', 'टीम', 'समिति', 'सदस्य', 'सदस्यगण', 'कार्यकर्ता', 'कार्यकर्ताओं', 'स्वयंसेवक', 'स्वयंसेवकों',
+      'महिला', 'महिलाएं', 'महिलाएँ', 'पुरुष', 'बच्चे', 'लोग', 'अतिथि', 'आदि', 'इत्यादि', 'अन्य', 'व्यवस्थापक'
+    ]);
+    function isPersonName(n) {
+      if (!n || n.length < 2) return false;
+      if (!/[\p{L}]/u.test(n)) return false;                       // no letters (digits, symbols)
+      const tokens = n.replace(/\([^)]*\)/g, ' ').split(/[\s.\-–/]+/).filter(Boolean);
+      return !tokens.some(t => NON_PERSON_WORDS.has(t));
+    }
+    // Dropdown shows the plain name: leading "श्री / श्रीमती / श्रीमान / सुश्री" and trailing "जी" are removed.
+    // (Cards still show the text exactly as written in the sheet.)
+    function cleanName(n) {
+      let x = String(n || '').trim();
+      let prev;
+      do {
+        prev = x;
+        x = x.replace(/^(श्रीमती|श्रीमान|श्रीमन्|सुश्री|श्री|shri|mr\.?|mrs\.?)\s+/i, '')
+             .replace(/\s+(जी|ji)$/i, '')
+             .trim();
+      } while (x !== prev);
+      return x || String(n || '').trim();   // never return empty
+    }
+    function namesOf(d) {
+      return [...new Set([...splitNames(d.owner), ...splitNames(d.team)].map(cleanName))];
+    }
+    function populateNames(duties) {
+      const prev = el.name.value;
+      const count = new Map();
+      duties.forEach(d => namesOf(d).filter(isPersonName).forEach(n => count.set(n, (count.get(n) || 0) + 1)));
+      const names = [...count.keys()].sort((a, b) => a.localeCompare(b, 'hi'));
+      el.name.innerHTML = '<option value="">👤 अपना नाम चुनें</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)} (${count.get(n)})</option>`).join('');
+      if (count.has(prev)) el.name.value = prev;   // keep selection across 30s auto-sync
+    }
+
     function getFiltered() {
-      const q = el.search.value.trim().toLowerCase();
+      const who = el.name.value;
       const dt = el.date.value;
       const st = el.status.value;
       return allDuties.filter(d => {
@@ -905,12 +1022,11 @@
         // two filters only: पूर्ण, or बाकी = everything not yet पूर्ण
         if (st === 'पूर्ण' && statusOf(d) !== 'पूर्ण') return false;
         if (st === 'बाकी' && statusOf(d) === 'पूर्ण') return false;
-        if (!q) return true;
-        const hay = [d.id, d.task, d.details, d.owner, d.team, d.timeLocation, d.note].join(' ').toLowerCase();
-        return hay.includes(q);
+        if (!who) return true;
+        return namesOf(d).includes(who);
       });
     }
-    function filtersActive() { return !!(el.search.value.trim() || el.date.value || el.status.value); }
+    function filtersActive() { return !!(el.name.value || el.date.value || el.status.value); }
 
     function groupDuties(list) {
       if (!prefs.group) return [{ key: '', items: list }];
@@ -964,6 +1080,7 @@
     }
 
     function renderCards() {
+      el.nameClear.hidden = !el.name.value;
       const filtered = getFiltered();
       const active = filtersActive();
       el.clearBtn.hidden = !active;
@@ -991,7 +1108,7 @@
       let html = focus.length ? renderList(focus) : '';
       if (archive.length) {
         // auto-open when the user is explicitly looking for done/old items
-        const forceOpen = el.status.value === 'पूर्ण' || !!el.search.value.trim() || !!el.date.value || !focus.length;
+        const forceOpen = el.status.value === 'पूर्ण' || !!el.name.value || !!el.date.value || !focus.length;
         const open = archiveOpen || forceOpen;
         html += `<details class="archive" id="archive"${open ? ' open' : ''}>
           <summary>✔ पूर्ण / पुराने कार्य <small>(${archive.length}) — खोलने के लिए दबाएं</small></summary>
@@ -1020,7 +1137,7 @@
     }
 
     function clearFilters() {
-      el.search.value = ''; el.date.value = ''; el.status.value = '';
+      el.name.value = ''; el.date.value = ''; el.status.value = '';
       renderCards();
     }
 
@@ -1038,6 +1155,7 @@
       el.updated.textContent = `अपडेट: ${tsStr}`;
       setSource(kind);
       renderStats(data.counts || computeCounts(allDuties));
+      populateNames(allDuties);
       renderCards();
       if (kind !== 'cache') {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), data })); } catch (_) { }
@@ -1119,7 +1237,7 @@
 
     async function handleBackendFailure(reason) {
       let csvOk = false;
-      try { csvOk = await tryCsvFallback(); } catch (_) {}
+      try { csvOk = await tryCsvFallback(); } catch (_) { }
       if (csvOk) {
         setBanner('csv', `Sheet CSV Fallback — Apps Script उपलब्ध नहीं है (${reason}). बैकअप शीट से डेटा दिखाया जा रहा है।`);
         return;
@@ -1201,7 +1319,8 @@
     }
 
     /* ---------- events ---------- */
-    el.search.addEventListener('input', renderCards);
+    el.name.addEventListener('change', renderCards);
+    el.nameClear.addEventListener('click', () => { el.name.value = ''; renderCards(); el.name.focus(); });
     el.date.addEventListener('change', renderCards);
     el.status.addEventListener('change', renderCards);
     el.stats.addEventListener('click', (e) => {
@@ -1258,7 +1377,7 @@
           if (h.model) name = h.model;
           else if (name === 'Unknown' && h.platform) name = h.platform;
         }
-      } catch (_) {}
+      } catch (_) { }
       return name;
     }
     async function getPublicIp() {
@@ -1289,7 +1408,7 @@
         // fire-and-forget; response is not needed
         fetch(`${API_URL}${API_URL.includes('?') ? '&' : '?'}${q.toString()}`, {
           method: 'GET', mode: 'no-cors', keepalive: true, cache: 'no-store'
-        }).catch(() => {});
+        }).catch(() => { });
       } catch (_) { /* analytics must never break the page */ }
     }
 
@@ -1312,8 +1431,8 @@
         const q = new URLSearchParams({ action: 'location', id: VISIT_ID, ...fields });
         fetch(`${API_URL}${API_URL.includes('?') ? '&' : '?'}${q.toString()}`, {
           method: 'GET', mode: 'no-cors', keepalive: true, cache: 'no-store'
-        }).catch(() => {});
-      } catch (_) {}
+        }).catch(() => { });
+      } catch (_) { }
     }
     function readPosition() {
       if (!navigator.geolocation) { sendLocation({ status: 'unavailable' }); return; }
@@ -1336,7 +1455,7 @@
         if (done) return;
         done = true;
         ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => window.removeEventListener(t, go, true));
-        try { localStorage.setItem(LOC_ASKED_KEY, String(Date.now())); } catch (_) {}
+        try { localStorage.setItem(LOC_ASKED_KEY, String(Date.now())); } catch (_) { }
         setTimeout(readPosition, 1500); // let the tap finish first
       };
       ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => window.addEventListener(t, go, { capture: true, passive: true }));
@@ -1352,7 +1471,7 @@
       try {
         let state = 'prompt';
         if (navigator.permissions && navigator.permissions.query) {
-          try { state = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (_) {}
+          try { state = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (_) { }
         }
         if (state === 'granted') { readPosition(); return; }
         if (state === 'denied') { sendLocation({ status: 'denied' }); return; }
