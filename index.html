@@ -996,6 +996,7 @@
         prev = x;
         x = x.replace(/^(श्रीमती|श्रीमान|श्रीमन्|सुश्री|श्री|shri|mr\.?|mrs\.?)\s+/i, '')
              .replace(/\s+(जी|ji)$/i, '')
+             .replace(/\s+(जी|ji)(?=\s*[(（])/i, '')   // "केवल सिंह जी (स्कूल)" -> "केवल सिंह (स्कूल)"
              .trim();
       } while (x !== prev);
       return x || String(n || '').trim();   // never return empty
@@ -1480,6 +1481,40 @@
         askAfterFirstInteraction();
       } catch (_) { /* location must never break the page */ }
     }
+
+    /* ---------- always run the newest version of this page ---------- */
+    // Browsers/GitHub Pages may keep serving a cached index.html. After the page is up, ask the
+    // server (bypassing every cache) whether the file changed since this visitor last saw it;
+    // if so, reload once through a unique URL so the old copy cannot be reused.
+    const BUILD_KEY = 'bhandara_build_v1';
+    async function checkForNewVersion() {
+      try {
+        if (!/^https?:$/.test(location.protocol)) return;
+        const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+        const tag = r.headers.get('etag') || r.headers.get('last-modified');
+        if (!tag) return;
+        const seen = localStorage.getItem(BUILD_KEY);
+        localStorage.setItem(BUILD_KEY, tag);
+        if (seen && seen !== tag && !sessionStorage.getItem('bhandara_reloaded')) {
+          sessionStorage.setItem('bhandara_reloaded', '1');
+          location.replace(location.pathname + '?v=' + encodeURIComponent(tag.replace(/[^\w]/g, '').slice(-12)));
+        }
+      } catch (_) { /* offline or blocked: keep running the current copy */ }
+    }
+    // drop any old service worker / Cache Storage entries that could keep an old UI alive
+    async function purgeOldCaches() {
+      try {
+        if (navigator.serviceWorker) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister());
+        if (window.caches) (await caches.keys()).forEach(k => caches.delete(k));
+      } catch (_) {}
+    }
+    // tidy the address bar after a version reload (?v=...)
+    if (/[?&]v=/.test(location.search)) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+    }
+    // page restored from the back/forward cache or an old tab: fetch fresh data
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { loadData(false); checkForNewVersion(); } });
+    setTimeout(() => { checkForNewVersion(); purgeOldCaches(); }, 2500);
 
     loadPrefs();
     loadLocalCacheIfAny();   // instant paint for returning visitors
