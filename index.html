@@ -585,63 +585,21 @@
       color: var(--maroon);
     }
 
-    /* ---------- Done / old (minimised, greyed) ---------- */
-    .archive {
-      margin-top: 22px;
-      border: 1.5px dashed #cfc6bb;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, .55);
+    /* ---------- Completed tasks: green, always open, at the bottom ---------- */
+    .done-section { margin-top: 26px; }
+    .done-head {
+      margin: 0 0 10px; padding: 9px 14px; border-radius: 12px;
+      background: #dff1e5; color: #14532d; font-size: .95rem; font-weight: 800;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-
-    .archive>summary {
-      cursor: pointer;
-      padding: 11px 14px;
-      font-weight: 700;
-      color: #7a7066;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-    }
-
-    .archive>summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .archive>summary::before {
-      content: "▸";
-      transition: transform .2s;
-    }
-
-    .archive[open]>summary::before {
-      transform: rotate(90deg);
-    }
-
-    .archive>summary small {
-      font-weight: 500;
-    }
-
-    .archive-body {
-      padding: 0 12px 12px;
-    }
-
-    .archive .card,
-    .archive .table-wrap {
-      filter: grayscale(1);
-      opacity: .6;
-      box-shadow: none;
-      background: #f1eee9;
-    }
-
-    .archive .card:hover,
-    .archive .table-wrap:hover {
-      opacity: .9;
-    }
-
-    .archive .group-h {
-      color: #7a7066;
-    }
+    .done-head small { font-weight: 600; color: #2f6b45; }
+    .done-section .card { background: #eaf6ee; border-color: #a9d8b8; box-shadow: inset 5px 0 0 var(--accent); }
+    .done-section .badge.st-done { background: var(--accent); color: #fff; }
+    .done-section .title { color: #14532d; }
+    .done-section .table-wrap { background: #eaf6ee; border-color: #a9d8b8; }
+    .done-section th { background: #dff1e5; }
+    .done-section tbody tr:hover { background: #dff1e5; }
+    .name-summary { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: #eaf6ee; color: #14532d; font-size: .9rem; font-weight: 700; }
 
     .skel {
       min-height: 150px;
@@ -826,6 +784,7 @@
     </section>
 
     <div class="count-line" id="countLine" aria-live="polite"></div>
+    <div class="name-summary" id="nameSummary" hidden></div>
 
     <main id="board" aria-busy="true">
       <div class="grid">
@@ -862,8 +821,6 @@
     let timeoutId = null;
     let loading = false;
     let eventName = '';
-    let archiveOpen = false;
-    let rendering = false;
     let prefs = { view: 'cards', group: '' };
 
     const $ = (id) => document.getElementById(id);
@@ -891,15 +848,6 @@
         if (!isNaN(dt)) return dt.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
       }
       return s;
-    }
-    function todayIso() {
-      const n = new Date();
-      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
-    }
-    // completed, or dated before today
-    function isArchived(d, today) {
-      if (d.status === 'पूर्ण') return true;
-      return /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') && d.date < today;
     }
     function nowStr() { return new Date().toLocaleTimeString('hi-IN'); }
 
@@ -1093,6 +1041,12 @@
     function renderCards() {
       el.nameClear.hidden = !el.name.value;
       const filtered = getFiltered();
+      const sum = $('nameSummary');
+      if (el.name.value && filtered.length) {
+        const n = filtered.filter(d => d.status === 'पूर्ण').length;
+        sum.textContent = `आपके ${filtered.length} में से ${n} कार्य पूर्ण${n ? ' 👏' : ''}`;
+        sum.hidden = false;
+      } else { sum.hidden = true; }
       const active = filtersActive();
       el.clearBtn.hidden = !active;
       el.emptyClear.hidden = !active;
@@ -1115,25 +1069,19 @@
       }
       el.empty.hidden = true;
 
-      const today = todayIso();
-      const focus = [], archive = [];
-      filtered.forEach(d => (isArchived(d, today) ? archive : focus).push(d));
+      // pending (incl. past-dated, unfinished) stay on top; completed go to the bottom in green
+      const pending = filtered.filter(d => d.status !== 'पूर्ण');
+      const done = filtered.filter(d => d.status === 'पूर्ण')
+        .sort((x, y) => (Number(x.id) || 0) - (Number(y.id) || 0));
 
-      let html = pinnedHtml + (focus.length ? renderList(focus) : '');
-      if (archive.length) {
-        // auto-open when the user is explicitly looking for done/old items
-        const forceOpen = el.status.value === 'पूर्ण' || !!el.name.value || !!el.date.value || !focus.length;
-        const open = archiveOpen || forceOpen;
-        html += `<details class="archive" id="archive"${open ? ' open' : ''}>
-          <summary>✔ पूर्ण / पुराने कार्य <small>(${archive.length}) — खोलने के लिए दबाएं</small></summary>
-          <div class="archive-body">${renderList(archive)}</div>
-        </details>`;
+      let html = pinnedHtml + (pending.length ? renderList(pending) : '');
+      if (done.length) {
+        html += `<section class="done-section" aria-label="पूर्ण हुए कार्य">
+          <h2 class="done-head">✅ पूर्ण हुए कार्य <small>(${done.length}) — सेवा के लिए धन्यवाद 🙏</small></h2>
+          ${renderList(done)}
+        </section>`;
       }
-      rendering = true;
       el.board.innerHTML = html;
-      rendering = false;
-      const arch = $('archive');
-      if (arch) arch.addEventListener('toggle', () => { if (!rendering) archiveOpen = arch.open; });
     }
 
     function renderList(list) {
